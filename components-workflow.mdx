@@ -134,6 +134,14 @@ Add or update `index.test.tsx` with at least:
 - Variant and size coverage for the main visual states.
 - Polymorphic/as behavior when supported by the component.
 
+#### When the a11y check fails
+
+Every test runs axe on what it rendered (`lib/tests/a11y.ts`). On a failure:
+
+- Fix the component, or the test fixture if it renders markup no real usage would (unlabelled input, bare `img`…).
+- Never add an entry to `lib/tests/a11y-baseline.ts` to make a new violation pass.
+- Once a baselined violation is fixed, remove its entry.
+
 ### 4. Write component docs
 
 Documentation lives in the component `docs` folder.
