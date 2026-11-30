@@ -97,6 +97,10 @@
       height var(--duration-fast) linear,
       width var(--duration-fast) linear;
 
+    @include reduced-motion {
+      transition: opacity 250ms ease-in-out;
+    }
+
     /* When modal is fullscreen, limit Window media height and center it */
     .window-media {
       display: flex;
