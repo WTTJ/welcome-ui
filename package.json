@@ -119,7 +119,7 @@
     "ip-address": "10.7.4",
     "js-yaml": "4.3.2",
     "less": "4.8.1",
-    "minimatch": "11.0.1",
+    "minimatch": "11.0.8",
     "nanoid": "3.3.18",
     "postcss": "8.5.26",
     "probe-image-size": "7.4.0",
