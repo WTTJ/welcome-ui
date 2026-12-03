@@ -124,7 +124,7 @@
     "postcss": "8.5.26",
     "probe-image-size": "7.4.0",
     "source-map-js": "1.2.2",
-    "tar": "7.5.22",
+    "tar": "8.0.2",
     "socks": "2.8.9"
   },
   "packageManager": "yarn@4.12.0"
