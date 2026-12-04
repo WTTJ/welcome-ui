@@ -1,3 +1,5 @@
+import { act } from 'react'
+
 import { render } from '@tests'
 
 import { WelcomeLoader } from './index'
@@ -11,8 +13,23 @@ vi.mock('lottie-light-react', () => ({
   useLottie: (options: { loop: boolean }) => useLottie(options),
 }))
 
+type Listener = (event: { matches: boolean }) => void
+
 const mockReducedMotion = (matches: boolean) => {
-  window.matchMedia = vi.fn().mockReturnValue({ matches })
+  let listener: Listener | undefined
+  const query = {
+    addEventListener: vi.fn((_: string, cb: Listener) => {
+      listener = cb
+    }),
+    matches,
+    removeEventListener: vi.fn(),
+  }
+  window.matchMedia = vi.fn().mockReturnValue(query)
+
+  return {
+    change: (next: boolean) => act(() => listener?.({ matches: next })),
+    query,
+  }
 }
 
 describe('<WelcomeLoader>', () => {
@@ -32,5 +49,17 @@ describe('<WelcomeLoader>', () => {
     render(<WelcomeLoader />)
 
     expect(useLottie).toHaveBeenCalledWith(expect.objectContaining({ loop: false }))
+  })
+
+  it('should stop looping when reduced motion is enabled while mounted', () => {
+    const { change, query } = mockReducedMotion(false)
+    const { unmount } = render(<WelcomeLoader />)
+    expect(useLottie).toHaveBeenLastCalledWith(expect.objectContaining({ loop: true }))
+
+    change(true)
+    expect(useLottie).toHaveBeenLastCalledWith(expect.objectContaining({ loop: false }))
+
+    unmount()
+    expect(query.removeEventListener).toHaveBeenCalledWith('change', expect.any(Function))
   })
 })
