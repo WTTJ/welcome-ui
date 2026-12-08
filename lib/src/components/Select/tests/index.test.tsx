@@ -1,5 +1,4 @@
 import { act, screen, waitFor } from '@testing-library/react'
-import capitalize from 'lodash.capitalize'
 import React, { useState } from 'react'
 
 import { Icon } from '@/components/Icon'
@@ -20,19 +19,19 @@ const SelectWrapper: React.FC<SelectProps> = props => {
 }
 
 const MONTHS = [
-  'january',
-  'february',
-  'march',
-  'april',
-  'may',
-  'june',
-  'july',
-  'august',
-  'september',
-  'october',
-  'november',
-  'december',
-].map(month => ({ disabled: month === 'january', label: capitalize(month), value: month }))
+  'January',
+  'February',
+  'March',
+  'April',
+  'May',
+  'June',
+  'July',
+  'August',
+  'September',
+  'October',
+  'November',
+  'December',
+].map(label => ({ disabled: label === 'January', label, value: label.toLowerCase() }))
 
 const MONTHS_WITH_INTEGER_VALUES = MONTHS.map((item, index) => ({
   label: item.label,

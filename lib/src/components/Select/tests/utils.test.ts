@@ -1,5 +1,3 @@
-import capitalize from 'lodash.capitalize'
-
 import type { SelectValue } from '../types'
 import {
   getInputValue,
@@ -13,21 +11,21 @@ import {
 } from '../utils'
 
 const OPTIONS = [
-  'january',
-  'february',
-  'march',
-  'april',
-  'may',
-  'june',
-  'july',
-  'august',
-  'september',
-  'october',
-  'november',
-  'december',
-].map(month => ({ label: capitalize(month), value: month }))
+  'January',
+  'February',
+  'March',
+  'April',
+  'May',
+  'June',
+  'July',
+  'August',
+  'September',
+  'October',
+  'November',
+  'December',
+].map(label => ({ label, value: label.toLowerCase() }))
 
-const SELECTED = ['february', 'march'].map(month => ({ label: capitalize(month), value: month }))
+const SELECTED = ['February', 'March'].map(label => ({ label, value: label.toLowerCase() }))
 
 const OPT_GROUP = [
   {
