@@ -14,6 +14,12 @@ describe('<WelcomeLoader>', () => {
     expect(screen.getByRole('status', { name: 'Loading' })).toBeInTheDocument()
   })
 
+  it('should hide the animation from assistive technologies', () => {
+    const { container } = render(<WelcomeLoader />)
+
+    expect(container.querySelector('svg')?.closest('[aria-hidden="true"]')).not.toBeNull()
+  })
+
   it('should accept a custom label', () => {
     render(<WelcomeLoader aria-label="Chargement" />)
 
