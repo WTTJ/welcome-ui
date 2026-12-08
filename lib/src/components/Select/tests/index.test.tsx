@@ -8,8 +8,6 @@ import { render } from '@tests'
 import { Select } from '../'
 import type { SelectOption, SelectProps } from '../types'
 
-const capitalize = (value: string) => value.charAt(0).toUpperCase() + value.slice(1)
-
 const SelectWrapper: React.FC<SelectProps> = props => {
   const [value, setValue] = useState<SelectProps['value']>()
 
@@ -21,19 +19,19 @@ const SelectWrapper: React.FC<SelectProps> = props => {
 }
 
 const MONTHS = [
-  'january',
-  'february',
-  'march',
-  'april',
-  'may',
-  'june',
-  'july',
-  'august',
-  'september',
-  'october',
-  'november',
-  'december',
-].map(month => ({ disabled: month === 'january', label: capitalize(month), value: month }))
+  'January',
+  'February',
+  'March',
+  'April',
+  'May',
+  'June',
+  'July',
+  'August',
+  'September',
+  'October',
+  'November',
+  'December',
+].map(label => ({ disabled: label === 'January', label, value: label.toLowerCase() }))
 
 const MONTHS_WITH_INTEGER_VALUES = MONTHS.map((item, index) => ({
   label: item.label,

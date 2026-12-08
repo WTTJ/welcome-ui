@@ -10,24 +10,22 @@ import {
   itemToString,
 } from '../utils'
 
-const capitalize = (value: string) => value.charAt(0).toUpperCase() + value.slice(1)
-
 const OPTIONS = [
-  'january',
-  'february',
-  'march',
-  'april',
-  'may',
-  'june',
-  'july',
-  'august',
-  'september',
-  'october',
-  'november',
-  'december',
-].map(month => ({ label: capitalize(month), value: month }))
+  'January',
+  'February',
+  'March',
+  'April',
+  'May',
+  'June',
+  'July',
+  'August',
+  'September',
+  'October',
+  'November',
+  'December',
+].map(label => ({ label, value: label.toLowerCase() }))
 
-const SELECTED = ['february', 'march'].map(month => ({ label: capitalize(month), value: month }))
+const SELECTED = ['February', 'March'].map(label => ({ label, value: label.toLowerCase() }))
 
 const OPT_GROUP = [
   {
