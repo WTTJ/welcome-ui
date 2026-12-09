@@ -17,7 +17,10 @@ describe('<WelcomeLoader>', () => {
   it('should hide the animation from assistive technologies', () => {
     const { container } = render(<WelcomeLoader />)
 
-    expect(container.querySelector('svg')?.closest('[aria-hidden="true"]')).not.toBeNull()
+    const svg = container.querySelector('svg')
+
+    expect(svg).toBeInTheDocument()
+    expect(svg?.closest('[aria-hidden="true"]')).toBeInTheDocument()
   })
 
   it('should accept a custom label', () => {
