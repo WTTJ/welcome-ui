@@ -2,7 +2,7 @@
 
 **Created**: 2026-12-14
 **Branch**: davidjulien/pla-4767-node-26-welcome-ui
-**Status**: approved
+**Status**: in-progress
 **Gherkin persistence**: plan-file-only
 
 Linear: PLA-4767 (parent PLA-4748). Spec: `pla-4748-node-26-upgrade.md` (other worktree; criteria below copied verbatim).
@@ -162,9 +162,9 @@ Per step above (trivial/standard).
 
 #### Wave 1
 - [ ] Slice 1: Run welcome-ui on Node 26
-  - [ ] Step 1.1: Pin Node 26.15.0 in .tool-versions and CircleCI, bump cache_version
-  - [ ] Step 1.2: Bump @types/node to 26.x
-  - [ ] Step 1.3: Verify on Node 26 locally; fix Node 26 breakage only
+  - [x] Step 1.1: Pin Node 26.15.0 in .tool-versions and CircleCI, bump cache_version
+  - [x] Step 1.2: Bump @types/node to 26.x
+  - [x] Step 1.3: Verify on Node 26 locally; fix Node 26 breakage only
   - [ ] Step 1.4: Branch, PR and engines record
 
 ## Plan Review Summary
