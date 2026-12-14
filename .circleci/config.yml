@@ -7,10 +7,10 @@ orbs:
 parameters:
   cache_version:
     type: string
-    default: v8
+    default: v9
   nodejs_base_image:
     type: string
-    default: 'cimg/node:22.14.0'
+    default: 'cimg/node:26.15.0'
 
 executors:
   nodejs:
@@ -25,11 +25,8 @@ commands:
   setup_yarn:
     steps:
       - run:
-          name: Enable Corepack + Yarn 4.7.0
-          command: |
-            corepack enable
-            corepack prepare yarn@4.7.0 --activate
-            yarn --version
+          name: Yarn version
+          command: yarn --version
   upgrade_npm_version:
     steps:
       - run:
