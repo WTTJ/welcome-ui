@@ -26,3 +26,5 @@ temp/
 # TypeScript incremental build info
 *.tsbuildinfo
 /lib/tsconfig.tsbuildinfo
+# IconNext: generated from svg/ by scripts/icon-next/generate.mjs
+/lib/src/components/IconNext/icons/

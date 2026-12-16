@@ -27,12 +27,13 @@
     }
   },
   "scripts": {
-    "start": "vite build --watch",
-    "build": "vite build",
+    "start": "yarn icons:build && vite build --watch",
+    "build": "yarn icons:build && vite build",
     "tokens:build": "node ./src/theme/scripts/build-tokens.js",
     "tokens:generate-theme-variables": "tsx src/theme/scripts/generate-theme-variables.ts",
     "theme:generate": "yarn tokens:build && tsx src/theme/scripts/generate-theme.ts && yarn run -T prettier --write 'src/theme/generated/theme.css' && yarn tokens:generate-theme-variables",
-    "test": "vitest"
+    "test": "yarn icons:build && vitest",
+    "icons:build": "node ../scripts/icon-next/generate.mjs"
   },
   "repository": {
     "type": "git",

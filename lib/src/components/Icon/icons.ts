@@ -24,7 +24,6 @@ export const actions = [
   'info-circle',
   'chart-line',
   'plus',
-  'chart-line',
   'archive-alt',
   'arrows-merge-v', // (not unicons, personal mashup)
   'arrows-shrink-v',
@@ -128,7 +127,6 @@ export const miscellaneous = [
   'columns',
   'english-to-chinese',
   'bag-alt',
-  'chart-line',
   'map-marker-alt',
   'map-pin',
   'lock',

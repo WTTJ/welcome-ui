@@ -1,0 +1,92 @@
+---
+category: icons-&-logo
+description: POC of a tree-shakeable Icon. Each icon is its own module, symbols are injected once in the DOM on first use, and no Sprite is needed. Compare it with the current Icon on this page.
+packageName: icon-next
+title: Icon Next (POC)
+usage: PositiveStraightIcon
+---
+
+This is a proof of concept. It lives next to `Icon` so both can be compared on the same page. No `<Sprite />` is needed for `IconNext`.
+
+### Why
+
+`Icon` needs `<Sprite />` mounted once at the root. The sprite holds every icon as JSX, so all icons end up in the bundle of every consumer and a bundler cannot drop the unused ones, because `<Icon name>` only receives a string.
+
+`IconNext` gives each icon its own component (`<FireIcon />`) in its own module, so the bundler keeps the icons you import and drops the others.
+
+### Usage
+
+Import the icon you need and render it. It is synchronous, tree-shaken, with no flash.
+
+```tsx
+import { FireIcon } from 'welcome-ui/IconNext'
+
+;<FireIcon />
+```
+
+<div data-playground="overview.tsx" data-component="IconNext"></div>
+
+### IconNextProvider
+
+Mount `IconNextProvider` once near the root of the app (and around the server render). It collects the icons rendered below it and writes **one** `<symbol>` per distinct icon in a hidden `<svg>`. Every icon instance is then only a small `<use>`, so the DOM stays light even with hundreds of icons on screen. It renders the symbols on the server too, so SSR output is complete.
+
+```tsx
+import { IconNextProvider } from 'welcome-ui/IconNext'
+
+;<IconNextProvider>
+  <App />
+</IconNextProvider>
+```
+
+The provider is optional. Without it, each icon renders its own inline `<svg>` (heavier DOM, but self-contained: it works in an ErrorBoundary, in a test, or in an app that has not mounted the provider yet).
+
+Limit: with streaming SSR, an icon inside a Suspense boundary that resolves after the first chunk points to a symbol that is only added when the page hydrates.
+
+### Icons chosen at runtime
+
+There is no `name` prop: a plain string cannot be tree-shaken, so every icon would have to ship. When names come from an API or a CMS, build a small typed map with the icons you need. Only those icons end up in the bundle.
+
+<div data-playground="name.tsx" data-component="IconNext"></div>
+
+### Size
+
+<div data-playground="sizes.tsx" data-component="IconNext"></div>
+
+### Color
+
+<div data-playground="color.tsx" data-component="IconNext"></div>
+
+## Compare with Icon
+
+### Side by side
+
+<div data-playground="side-by-side.tsx" data-component="IconNext"></div>
+
+### DOM
+
+`Icon` ships one `<symbol>` per icon of the library inside `<Sprite />`. `IconNextProvider` writes one `<symbol>` per icon actually rendered, and every instance is only a `<use>`. The provider is shared by the whole page, so its total also counts the icons of the other examples (the "All icons" example renders all of them). The first block is measured on this example only.
+
+<div data-playground="dom-stats.tsx" data-component="IconNext"></div>
+
+### All icons
+
+Old `Icon` on the left, `IconNext` on the right, for every icon.
+
+<div data-playground="compare-all.tsx" data-component="IconNext"></div>
+
+## Why icons are generated TypeScript modules
+
+The SVG files in `svg/` are the only hand-made source. They are turned into one TS module per icon (`{ id, viewBox, body }` wrapped in a component), and not into svgr components or raw SVG imports:
+
+- **Data, not an opaque component.** An svgr component renders its own inline `<svg>`, so nobody can read its paths. With `{ id, viewBox, body }` the provider can write one `<symbol>` per distinct icon and render a tiny `<use>` per instance (-67% markup in the DOM example above).
+- **No config for consumers or tools.** The output is plain TS: vitest, Storybook, the docs and every bundler work without an SVG plugin or `?raw` support.
+- **SSR for free.** The body is a string, so the server can render it without a DOM.
+- **Tree-shakeable.** One module and one named export per icon, marked `/* @__PURE__ */`.
+- **Checked at build time.** The generator rejects unsupported input (backticks or `${` in a path, names starting with a digit) and normalises the rest (`currentColor`, repeated `xmlns`).
+
+## Add an icon
+
+1. Put the SVG in `lib/src/components/IconNext/svg/` (file name = icon name, kebab-case).
+2. That is all. `icons/` is generated (and git-ignored) before every build, start and test. `angle-left-b.svg` becomes `AngleLeftBIcon`.
+
+Never edit the generated files.
