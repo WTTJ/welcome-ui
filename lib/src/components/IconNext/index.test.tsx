@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react'
+import { render as renderWithoutProvider, screen } from '@testing-library/react'
 import { renderToString } from 'react-dom/server'
 
 import { render } from '@tests'
@@ -9,8 +9,9 @@ import { createIcon, IconNextProvider } from './'
 
 describe('IconNext', () => {
   describe('without provider', () => {
+    // the shared test renderer mounts the provider, so these use the bare RTL render
     it('renders a self-contained inline svg', () => {
-      render(<PlusIcon data-testid="icon" />)
+      renderWithoutProvider(<PlusIcon data-testid="icon" />)
 
       const svg = screen.getByTestId('icon')
       expect(svg).toHaveAttribute('viewBox', '0 0 24 24')
@@ -88,7 +89,7 @@ describe('IconNext', () => {
     })
 
     it('builds an icon that renders inline without provider', () => {
-      render(<StarIcon data-testid="icon" />)
+      renderWithoutProvider(<StarIcon data-testid="icon" />)
 
       expect(screen.getByTestId('icon')).toHaveAttribute('viewBox', '0 0 8 8')
     })

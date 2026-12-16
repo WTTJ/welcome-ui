@@ -27,6 +27,7 @@
     "release": "yarn workspace welcome-ui run release-it",
     "start": "yarn icons:build && yarn workspace website dev -p 3020",
     "icons:build": "node scripts/icon-next/generate.mjs",
+    "icons:migrate": "node scripts/icon-next/migrate-hardcoded-icons.mjs",
     "test": "yarn workspace welcome-ui test",
     "test:scripts": "CI=1 vitest scripts/",
     "test:scripts:complex": "CI=1 vitest migrate-external-files-complex",

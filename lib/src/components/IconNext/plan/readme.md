@@ -196,6 +196,7 @@ sequenceDiagram
 | D13 | Streaming SSR gap is accepted and documented, with an opt-in mitigation: wrap Suspense content in its own `IconNextProvider`. No automatic per-chunk symbols. | Measured in Chrome (Step 3): the symbols block is sent in the first chunk; an icon in a later Suspense chunk has a `<use>` with no symbol and is blank until hydration (dev, Slow 3G: `<use>` at 4.0 s, symbol at 68.1 s, hydration at 68.1 s). A nested provider puts its own symbols block in the streamed chunk: the icon renders at once, no duplicate id warning, hydration clean in dev and production. Static pages (the docs site is `output: 'export'`) are not affected. Automatic per-chunk blocks would need the provider to hook into Suspense, which React does not expose. |
 | D14 | Entry stays `welcome-ui/IconNext` for the whole minor; rename to `Icon` in the major (Step 8). `createIcon` is public (named export of the entry, with `IconDefinition`); the context is not exported. | Renaming now would break the legacy `Icon`. Front's proprietary icons must share the provider context, so they need the real factory (copying it would duplicate the context). `createIcon` and `IconNextProvider` already share the context internally. |
 | D15 | Apps mount `IconNextProvider` themselves (no `WuiProvider` in v10); front's wrapper mounts it for them. Icons render inline without a provider. | No welcome-ui change needed. |
+| D16 | Components using the legacy `Icon` with a hardcoded name are migrated by a codemod (`scripts/icon-next/migrate-hardcoded-icons.mjs`, `yarn icons:migrate`), run once when ready, not by hand and not with a dual API. Components with an `IconName` prop keep the legacy `Icon` until the major (Step 8). | A dual API (`IconName \| IconNextComponent` plus a helper) was built and rejected. Replacing `<Icon name="x" {...props} />` by `<XIcon {...props} />` is mechanical, so a codemod verified against a manual migration (identical output, idempotent) is safer than a long hand edit and can be rerun after adding missing SVGs (`sparkles`). |
 
 ## File map (welcome-ui)
 
@@ -226,6 +227,7 @@ All under `lib/src/components/IconNext/` unless noted.
 ## Commands
 
 - Generate icons: runs automatically; internal entry `yarn icon-next:build`.
+- Migrate hardcoded `<Icon name="x" />` in welcome-ui components (once, when ready): `yarn icons:migrate --dry`, then `yarn icons:migrate`, `eslint --fix` (see status.md, "Codemod to run").
 - Tests: `yarn vitest run src/components/IconNext` (from `lib/`; the `test` script chains the generator).
 - Lint: `npx eslint lib/src/components/IconNext scripts/icon-next website/app/layout.tsx --max-warnings 0`.
 - Types: `yarn lint:ts` or `yarn tsc -p lib/tsconfig.json --noEmit`.

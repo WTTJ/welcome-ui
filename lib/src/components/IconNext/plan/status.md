@@ -10,7 +10,7 @@ Work-in-progress state of the IconNext rework. The stable description of the mec
 | 1 | [Verify the POC](step-1-verify-poc.md) | welcome-ui | done, `lib/package.json` fix uncommitted |
 | 2 | [sideEffects and bundle weight](step-2-side-effects-and-bundle-weight.md) | welcome-ui | done, `lib/package.json` and `lib/src/utils/use-screens.ts` uncommitted |
 | 3 | [SSR hydration and streaming (Chrome MCP)](step-3-ssr-hydration-and-streaming.md) | welcome-ui | done, docs SSR section and readme D13 edited, uncommitted |
-| 4 | [Name, entry, raw icon names](step-4-naming-entry-and-raw-icon-names.md) | welcome-ui | partial: `createIcon` exported (D14, D15), uncommitted. Component migration reverted, approach to redo (hardcoded `<Icon name="x" />` replaced by `<XIcon />`) |
+| 4 | [Name, entry, raw icon names](step-4-naming-entry-and-raw-icon-names.md) | welcome-ui | done, uncommitted: `createIcon` exported (D14, D15); hardcoded `<Icon name="x" />` to `<XIcon />` is a codemod, **not applied yet** (run it when ready, see "Codemod to run") |
 | 5 | [Docs and cleanup](step-5-docs-and-cleanup.md) | welcome-ui | todo |
 | 6 | [Front proprietary icons](step-6-front-proprietary-icons.md) | front | todo, needs release R1 |
 | 7 | [Codemod and migrate apps](step-7-codemod-and-migrate-apps.md) | front, apps | todo, needs release R2 |
@@ -46,13 +46,33 @@ welcome-ui releases with release-it (`yarn release`, `yarn release:alpha`); ther
 ## Step 4 results
 
 - `createIcon` exported from the entry (docs section "Build your own icons", tests with the shared provider). `create-icon.tsx` imports `@/utils/classNames` directly. Verified earlier: vitest, tsc, ESLint.
-- Component migration with an `IconSource` helper (`renderIcon`, `isIconNextComponent`) was built and reverted: wrong approach. Replace the legacy `<Icon name="x" {...props} />` by `<XIcon {...props} />` directly.
+- Component migration with an additive `IconSource` helper was built and reverted (wrong approach). Hardcoded `<Icon name="x" {...props} />` to `<XIcon {...props} />` is done by a codemod instead, kept unapplied until the apps are ready.
+- Codemod checked against a manual migration: byte-identical output on the 27 source files (after `eslint --fix`), idempotent (second run: 0 files), then `tsc -b lib` clean and full lib vitest 353 passed, test updates included (the codemod rewrites them). Then reverted: the tree has no migrated component.
+- Gap found: `sparkles` has no SVG in `svg/` (listed as "not unicons" in `Icon/icons.ts`), so Tag `ai`, VariantIcon and Alert `ai` stay on legacy `Icon`. Add `svg/sparkles.svg` in Step 5, then rerun the codemod.
+- Test renderer: `lib/tests/index.tsx` now wraps `IconNextProvider` (full suite 353 passed). Two IconNext tests that check the no-provider inline path use the bare RTL render.
+- Not seen visually: legacy and IconNext SCSS size classes assumed equal.
+
+## Codemod to run (when ready)
+
+Run once, when apps are ready to take the IconNext components in welcome-ui itself:
+
+```sh
+yarn icons:migrate --dry                    # preview: changed files, kept ones, missing SVGs
+yarn icons:migrate                          # applies (alias of node scripts/icon-next/migrate-hardcoded-icons.mjs)
+yarn eslint --fix lib/src/components --ext .tsx   # sorts the added imports
+yarn lint:ts && (cd lib && npx vitest run)
+```
+
+- Migrates only literal names (27 files, about 40 sites). Skips `name={prop}`, `icon={<Icon name="x" />}` passthrough, and names without SVG (`sparkles`). Window's `isExpanded ? 'a' : 'b'` ternary is handled.
+- The codemod also updates the tests of the components it migrated (Stepper, Toggle, Label, Avatar): `use[href="#x"]` becomes `use[href="#wui-icon-x"]`, only for the names migrated in that component. This works because the test renderer (`lib/tests/index.tsx`) mounts `IconNextProvider` (done in Step 4, harmless before the migration), which prefixes symbol ids with `wui-icon-`. Tests that need the no-provider path use the bare RTL `render` (see `IconNext/index.test.tsx`).
+- After running: mention in the PR that icons now need an `IconNextProvider` in the page to share symbols, otherwise each icon renders an inline svg.
+- Re-run it after adding `svg/sparkles.svg` (Step 5): it then picks up Tag `ai`.
 
 ## Not verified
 
 - The real docs page `/components/icon-next` was not opened in a browser; Step 3 used a temporary page (removed) under the same layout and provider.
 - Storybook build, CSS in a real Vite consumer (Step 2 leftovers).
-- Step 4 docs section "Build your own icons" is not checked in a browser.
+- Step 4 docs section "Build your own icons" is not checked in a browser. The codemod has not been run against a browser check of the migrated components.
 - The lib build prints TS errors from unrelated files (theme scripts, Stepper and use-viewport tests, `global`, `fs`/`path`/`url` types). Not confirmed as pre-existing.
 
 ## Problems to solve
@@ -61,7 +81,7 @@ welcome-ui releases with release-it (`yarn release`, `yarn release:alpha`); ther
 2. ~~Streaming SSR gap~~ Measured and decided in Step 3 (readme D13): accepted and documented; mitigation is a nested `IconNextProvider` inside the Suspense boundary (verified). Static pages unaffected.
 3. ~~No hydration check~~ Done in Step 3: clean in dev and production.
 4. **No `WuiProvider` in v10.** The provider is mounted by hand in the website layout. Front must mount it in its own provider wrapper (Step 6).
-5. **Components using the legacy `Icon`.** About 60 `<Icon name=... />` sites in `lib/src/components`. Direct replacement by `<XIcon {...props} />` (no dual API, no helper) decided in Step 4 follow-up; not done yet.
+5. **Components still on the legacy `Icon`.** The codemod `scripts/icon-next/migrate-hardcoded-icons.mjs` replaces hardcoded names by `<XIcon />` (not run yet, see "Codemod to run"). It leaves on `Icon` until the major (Step 8): props typed `IconName` (Alert `icon`, Modal/Drawer `iconName`, Window `icon`, Breadcrumb `icon`, StickyNote `icon`, `Accordion.Icon`, Tabs `icon`, Stamp, VariantIcon, FileUpload, FilePreview `iconName`), exported maps `ICON` (Alert, Toast), JSX passthrough (InputText, Search, Select, `DropdownMenu.Search`), and `sparkles` (no SVG in `svg/`: Tag `ai`, VariantIcon, Alert `ai`).
 6. **Client directive.** Confirm `'use client'` is emitted on the built `IconNext` entry (Step 1).
 7. **Generated files not committed.** Confirm CI, Storybook and the docs build all run the generator (Step 1).
 8. **Missing SVGs.** `lock` and `spinner-alt` render in the old Sprite but have no file in `svg/` (Step 5).
