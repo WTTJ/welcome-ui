@@ -40,7 +40,21 @@ import { IconNextProvider } from 'welcome-ui/IconNext'
 
 The provider is optional. Without it, each icon renders its own inline `<svg>` (heavier DOM, but self-contained: it works in an ErrorBoundary, in a test, or in an app that has not mounted the provider yet).
 
-Limit: with streaming SSR, an icon inside a Suspense boundary that resolves after the first chunk points to a symbol that is only added when the page hydrates.
+#### Streaming SSR
+
+With streaming SSR (Next App Router, `renderToPipeableStream`), the symbols block is sent with the first chunk. An icon inside a Suspense boundary that resolves later points to a symbol that is only added when the page hydrates, so it is blank until then. Statically rendered pages (static export, prerendered routes) are not affected: Suspense content is resolved at build time.
+
+To avoid the blank icon, wrap the streamed content in its own `IconNextProvider`. It renders its own symbols block inside the streamed chunk:
+
+```tsx
+<Suspense fallback={<Skeleton />}>
+  <IconNextProvider>
+    <SlowContent />
+  </IconNextProvider>
+</Suspense>
+```
+
+The nested provider only holds the icons rendered below it. Ids are the same, so a symbol can exist twice on the page (outer and inner block): harmless, both define the same shape.
 
 ### Icons chosen at runtime
 

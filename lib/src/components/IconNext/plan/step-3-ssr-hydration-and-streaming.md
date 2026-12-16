@@ -1,6 +1,6 @@
 # Step 3 - SSR hydration and streaming, checked in a real browser
 
-Repo: welcome-ui. Status: todo.
+Repo: welcome-ui. Status: done (results in status.md, decision D13 in readme.md).
 
 ## Background
 `IconNextProvider` renders `{children}` then `<SpriteNext/>`, so synchronous `renderToString` output is complete (unit tested with vitest). Not checked: hydration in a real browser, and streaming SSR. These checks run in Chrome through the Chrome DevTools MCP, against the docs website (Next App Router, server rendered).

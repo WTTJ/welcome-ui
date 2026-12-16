@@ -193,6 +193,7 @@ sequenceDiagram
 | D10 | Hidden symbols block uses `position:absolute;width:0;height:0;overflow:hidden`. | `display:none` breaks `<use>` references in some browsers. |
 | D11 | Store: `register` during render (idempotent), `notifyIfChanged` in a layout effect, `useSyncExternalStore` with a version-cached snapshot. | React forbids notifying listeners during render. The effect makes late icons appear before paint. A stable snapshot avoids render loops. |
 | D12 | Icon modules are marked `/* @__PURE__ */ createIcon(...)`. | The lib has no `sideEffects` field, and the mark keeps the barrel `export *` tree-shakeable. |
+| D13 | Streaming SSR gap is accepted and documented, with an opt-in mitigation: wrap Suspense content in its own `IconNextProvider`. No automatic per-chunk symbols. | Measured in Chrome (Step 3): the symbols block is sent in the first chunk; an icon in a later Suspense chunk has a `<use>` with no symbol and is blank until hydration (dev, Slow 3G: `<use>` at 4.0 s, symbol at 68.1 s, hydration at 68.1 s). A nested provider puts its own symbols block in the streamed chunk: the icon renders at once, no duplicate id warning, hydration clean in dev and production. Static pages (the docs site is `output: 'export'`) are not affected. Automatic per-chunk blocks would need the provider to hook into Suspense, which React does not expose. |
 
 ## File map (welcome-ui)
 

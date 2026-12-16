@@ -9,7 +9,7 @@ Work-in-progress state of the IconNext rework. The stable description of the mec
 | 0 | POC built (provider, generator, named icons, docs, tests) | welcome-ui | done, committed (`941b8663c`) |
 | 1 | [Verify the POC](step-1-verify-poc.md) | welcome-ui | done, `lib/package.json` fix uncommitted |
 | 2 | [sideEffects and bundle weight](step-2-side-effects-and-bundle-weight.md) | welcome-ui | done, `lib/package.json` and `lib/src/utils/use-screens.ts` uncommitted |
-| 3 | [SSR hydration and streaming (Chrome MCP)](step-3-ssr-hydration-and-streaming.md) | welcome-ui | todo |
+| 3 | [SSR hydration and streaming (Chrome MCP)](step-3-ssr-hydration-and-streaming.md) | welcome-ui | done, docs SSR section and readme D13 edited, uncommitted |
 | 4 | [Name, entry, raw icon names](step-4-naming-entry-and-raw-icon-names.md) | welcome-ui | todo, needs user decisions |
 | 5 | [Docs and cleanup](step-5-docs-and-cleanup.md) | welcome-ui | todo |
 | 6 | [Front proprietary icons](step-6-front-proprietary-icons.md) | front | todo, needs release R1 |
@@ -45,15 +45,16 @@ welcome-ui releases with release-it (`yarn release`, `yarn release:alpha`); ther
 
 ## Not verified
 
-- **Docs page in a browser** (console warnings, symbol count). Chrome MCP profile was locked. Covered by Steps 1 and 3.
+- The real docs page `/components/icon-next` was not opened in a browser; Step 3 used a temporary page (removed) under the same layout and provider.
+- Storybook build, CSS in a real Vite consumer (Step 2 leftovers).
 - **`tsc`** after the last edits.
 - The lib build prints TS errors from unrelated files (theme scripts, Stepper and use-viewport tests, `global`, `fs`/`path`/`url` types). Not confirmed as pre-existing.
 
 ## Problems to solve
 
 1. ~~Shared chunk weight~~ Fixed in Step 2: a 3-icon bundle went from 82 KB to 2.3 KB. The shared chunk held the whole `themeVariables` token object, pinned by the module-level breakpoints `reduce` in `lib/src/utils/use-screens.ts`; it is now annotated `/* @__PURE__ */`. `sideEffects` alone does not help. Non-icon file touched: mention in the PR (details in readme.md, "Fix logged").
-2. **Streaming SSR gap.** An icon inside a Suspense boundary that resolves after the first chunk points to a symbol only added at hydration. Measure and decide (Step 3).
-3. **No hydration check yet** (Step 3).
+2. ~~Streaming SSR gap~~ Measured and decided in Step 3 (readme D13): accepted and documented; mitigation is a nested `IconNextProvider` inside the Suspense boundary (verified). Static pages unaffected.
+3. ~~No hydration check~~ Done in Step 3: clean in dev and production.
 4. **No `WuiProvider` in v10.** The provider is mounted by hand in the website layout. Front must mount it in its own provider wrapper (Step 6).
 5. **Components taking a raw `IconName`.** welcome-ui components that take an icon name string internally must accept an icon component. Not listed or migrated yet (Step 4).
 6. **Client directive.** Confirm `'use client'` is emitted on the built `IconNext` entry (Step 1).
@@ -65,7 +66,7 @@ welcome-ui releases with release-it (`yarn release`, `yarn release:alpha`); ther
 ## Open questions
 
 - **Final name and entry.** The POC lives in `IconNext` next to `Icon`. Rename to `welcome-ui/Icon`? What happens to the legacy `Icon` until the major? (Step 4)
-- **Streaming SSR.** Accept the documented gap, or add a mitigation? (Step 3, measured)
+- ~~Streaming SSR~~ Decided in Step 3: accept, document, nested provider as mitigation (D13). Revisit only if a real app streams icons in Suspense content.
 - **Exporting `createIcon`.** Front's proprietary icons must register in the same context. Export it from welcome-ui (public API surface) or provide an equivalent? Gates R1 and Step 6. (Step 4)
 - **Storybook v8 decorator in front.** It mounts the v8 `Sprite`. What should it mount for the v10 icons? (Step 6)
 - **Codemod scope.** `name="x"` to `<XIcon />`: handle dynamic names, or only static ones? Current plan: static only, report dynamic ones. (Step 7)
@@ -81,7 +82,18 @@ welcome-ui releases with release-it (`yarn release`, `yarn release:alpha`); ther
 
 welcome-ui ships open icons only. Front's proprietary icons (`front/unicons/`) use the same generator (relative import from a local welcome-ui clone), register in the same provider context, and their generated output is committed in front's git (Step 6).
 
+## Step 3 results (Chrome MCP, temporary page, removed)
+
+- Dev: console clean (no hydration or `useLayoutEffect` warning); symbols match distinct icons (`plus`, `heart`), every `<use>` resolves, no duplicate id.
+- Late icon (click): symbol count 2 to 3, no duplicate, icon renders 24x24 (screenshot checked).
+- Streaming gap (Slow 3G, dev): streamed `<use>` inserted at 4.0 s, symbol only at hydration (68.1 s); icon blank in between (screenshot checked). Server HTML: symbols block at the start of the document, streamed chunk has `<use href="#wui-icon-heart">` and no symbol.
+- Mitigation checked: nested `IconNextProvider` in the Suspense child puts its own symbols block in the streamed chunk (curl of dev and prod); 2 blocks on the page, no duplicate id, clean hydration.
+- Production (`next build` + `next start`, export disabled by a temporary env switch, reverted): console clean, symbols and late icon correct.
+- The docs site is `output: 'export'`, so `next start` does not run on it and Suspense is resolved at build time there.
+
 ## Technical gotchas learned
+
+- `next dev`/`next build` write `website/AGENTS.md` and `website/CLAUDE.md` (untracked). Not part of this work: delete or ignore, do not commit.
 
 - Yarn 4.12 does not run `pre*` hooks. Chain scripts explicitly.
 - Lib now has `sideEffects: ["**/*.css"]` (Step 2) but it did not shrink the icon bundle alone. Module-level calls (e.g. a `reduce` over `themeVariables`) pin their data in the shared chunk: keep module scope free of calls. The `/* @__PURE__ */` annotation keeps the barrel `export *` tree-shakeable.
