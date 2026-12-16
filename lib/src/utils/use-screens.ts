@@ -1,7 +1,8 @@
 import { themeVariables } from '@/theme/generated/variables'
 import type { ScreenSizes } from '@/theme/types'
 
-const breakpoints = Object.entries(themeVariables).reduce<Record<string, string>>(
+// Marked pure so bundlers can drop `themeVariables` (~1800 tokens) from consumers that never call `useScreens`.
+const breakpoints = /* @__PURE__ */ Object.entries(themeVariables).reduce<Record<string, string>>(
   (acc, [key, value]) => {
     if (key.startsWith('--breakpoint-')) {
       const size = key.replace('--breakpoint-', '')

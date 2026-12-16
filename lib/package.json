@@ -6,6 +6,9 @@
     "dist"
   ],
   "type": "module",
+  "sideEffects": [
+    "**/*.css"
+  ],
   "exports": {
     "./fonts/*": "./dist/fonts/*",
     "./theme": {

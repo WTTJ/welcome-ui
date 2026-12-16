@@ -8,7 +8,7 @@ Work-in-progress state of the IconNext rework. The stable description of the mec
 |---|------|------|--------|
 | 0 | POC built (provider, generator, named icons, docs, tests) | welcome-ui | done, committed (`941b8663c`) |
 | 1 | [Verify the POC](step-1-verify-poc.md) | welcome-ui | done, `lib/package.json` fix uncommitted |
-| 2 | [sideEffects and bundle weight](step-2-side-effects-and-bundle-weight.md) | welcome-ui | todo |
+| 2 | [sideEffects and bundle weight](step-2-side-effects-and-bundle-weight.md) | welcome-ui | done, `lib/package.json` and `lib/src/utils/use-screens.ts` uncommitted |
 | 3 | [SSR hydration and streaming (Chrome MCP)](step-3-ssr-hydration-and-streaming.md) | welcome-ui | todo |
 | 4 | [Name, entry, raw icon names](step-4-naming-entry-and-raw-icon-names.md) | welcome-ui | todo, needs user decisions |
 | 5 | [Docs and cleanup](step-5-docs-and-cleanup.md) | welcome-ui | todo |
@@ -51,7 +51,7 @@ welcome-ui releases with release-it (`yarn release`, `yarn release:alpha`); ther
 
 ## Problems to solve
 
-1. **Shared chunk weight.** A 3-icon consumer bundle is still about 80 KB, from the shared utils chunk every welcome-ui component pulls. `lib/package.json` has no `sideEffects` field (Step 2).
+1. ~~Shared chunk weight~~ Fixed in Step 2: a 3-icon bundle went from 82 KB to 2.3 KB. The shared chunk held the whole `themeVariables` token object, pinned by the module-level breakpoints `reduce` in `lib/src/utils/use-screens.ts`; it is now annotated `/* @__PURE__ */`. `sideEffects` alone does not help. Non-icon file touched: mention in the PR (details in readme.md, "Fix logged").
 2. **Streaming SSR gap.** An icon inside a Suspense boundary that resolves after the first chunk points to a symbol only added at hydration. Measure and decide (Step 3).
 3. **No hydration check yet** (Step 3).
 4. **No `WuiProvider` in v10.** The provider is mounted by hand in the website layout. Front must mount it in its own provider wrapper (Step 6).
@@ -84,7 +84,7 @@ welcome-ui ships open icons only. Front's proprietary icons (`front/unicons/`) u
 ## Technical gotchas learned
 
 - Yarn 4.12 does not run `pre*` hooks. Chain scripts explicitly.
-- The lib has no `sideEffects` field (Step 2). The `/* @__PURE__ */` annotation is what keeps the barrel `export *` tree-shakeable.
+- Lib now has `sideEffects: ["**/*.css"]` (Step 2) but it did not shrink the icon bundle alone. Module-level calls (e.g. a `reduce` over `themeVariables`) pin their data in the shared chunk: keep module scope free of calls. The `/* @__PURE__ */` annotation keeps the barrel `export *` tree-shakeable.
 - `addUseClientDirectivePlugin` adds `'use client'` to built entries (to confirm on IconNext, Step 1).
 - welcome-ui v10 has no `WuiProvider`: provider is mounted in `website/app/layout.tsx`, and must be mounted in front's wrapper.
 - The website layout is a Next App Router server component; docs playground examples render client-side (so `curl` of the page does not show IconNext example output).

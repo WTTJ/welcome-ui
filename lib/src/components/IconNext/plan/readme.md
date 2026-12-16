@@ -16,6 +16,27 @@ Status: proof of concept in welcome-ui. For what is done, what is open and how t
 
 `Sprite` ships every icon in one bundle. Consumers such as `ats-frontend` carry about 233 KB raw / 71 KB gzip of icons whether they use them or not. IconNext makes icons tree-shakeable and keeps DOM weight low.
 
+### Gain example: 3 icons
+
+Consumer bundle (esbuild, minified, `PlusIcon` + `HeartIcon` + `BellIcon` imported from `lib/dist/IconNext.js`, react external, CSS stripped). `airplay`, `fire` and every other icon are absent from the output.
+
+| | Raw | Gzip |
+|---|-----|------|
+| Sprite today (`ats-frontend`, all icons) | about 233 KB | about 71 KB |
+| IconNext, 3 icons, before the `use-screens` fix | 82.4 KB | 13.2 KB |
+| IconNext, 3 icons, with the `use-screens` fix (this branch) | 2.3 KB | 1.2 KB |
+
+The icons themselves weigh about 1.8 KB. See [Step 2](step-2-side-effects-and-bundle-weight.md).
+
+### Fix logged: pure-annotated breakpoints in `use-screens.ts`
+
+- **Problem.** The 82 KB was not icon weight. Every welcome-ui entry imports a shared chunk (`index-*.js`, 78.6 KB). That chunk contained the whole `themeVariables` token object (about 1,800 CSS-variable entries), so even a 3-icon consumer paid for it.
+- **How the tokens got into an icon bundle.** `create-icon.tsx` imports `classNames` from the `@/utils` barrel (`utils/index.ts`, which re-exports `classNames`, `use-screens`, `use-copy-text`, `use-viewport`, ...). Almost every component does the same (124 files import `@/utils`, 2 import `@/utils/classNames`), so Rollup puts the barrel's modules into one shared chunk, `index-*.js`. The 3-icon consumer needs only `classNames`, but the chunk also holds `use-screens` and the token object it reads. The consumer's bundler drops an unused export only if the code behind it is provably pure, and the next point shows it was not.
+- **Cause.** `lib/src/utils/use-screens.ts` built `breakpoints` at module level with `Object.entries(themeVariables).reduce(...)`. A top-level call counts as a side effect, so bundlers cannot prove `themeVariables` is unused and keep it. The `sideEffects` field in `package.json` does not help here: it concerns whole modules, not a call inside a module that is kept anyway.
+- **Fix.** One annotation: `const breakpoints = /* @__PURE__ */ Object.entries(themeVariables).reduce(...)`. It tells bundlers the call has no side effect, so the whole expression (and `themeVariables`) is dropped when `breakpoints` is unused. No `let`, no lazy helper, no per-call cost; the value is still computed once at load when `useScreens` is used. Public API and behavior are unchanged. (A lazy memoized function gives the same size but needs a mutable `let`.)
+- **Effect.** Token object is dropped from consumers that do not call `useScreens` (the 3-icon bundle: 82,407 B to 2,264 B raw, 13,240 B to 1,150 B gzip). Components that use it (Swiper, `useBreakpoint`) still pay for the tokens, as before.
+- **Rule to keep.** No calls at module scope in lib code that touches large data (tokens, icon maps): wrap it in a function, or annotate `/* @__PURE__ */`.
+
 ## What is built
 
 - **One named component per icon**: `<PlusIcon size="lg" />`. No `name` prop, no lazy loading, no loader map. The core `<Icon icon={...} />` is not exported (internal `createIcon` only).
