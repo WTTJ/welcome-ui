@@ -1,3 +1,4 @@
+export { createIcon } from './create-icon'
 export type { IconDefinition } from './icon-definition'
 export { default as iconNextClasses } from './icon-next.module.scss'
 export * from './icons'

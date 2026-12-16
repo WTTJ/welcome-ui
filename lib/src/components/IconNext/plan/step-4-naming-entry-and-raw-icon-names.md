@@ -1,6 +1,6 @@
 # Step 4 - Final name, entry, and components taking a raw icon name
 
-Repo: welcome-ui. Status: todo. Needs decisions from the user before coding.
+Repo: welcome-ui. Status: partial. Actions 1 done (D14, D15). Actions 2 to 4 redo: first attempt (additive `IconSource` helper) reverted, replace `<Icon name="x" />` by `<XIcon />` instead.
 
 ## Decisions needed (recommended answer first)
 1. **Final entry.** POC is `welcome-ui/IconNext`. Options: keep `IconNext` through the minor and rename at the major, or publish as `welcome-ui/Icon` now with legacy `Icon` moved. Recommendation: keep `IconNext` for the minor (no break), rename to `Icon` in the major (Step 8).

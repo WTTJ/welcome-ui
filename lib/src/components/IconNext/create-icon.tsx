@@ -1,6 +1,6 @@
 import { forwardRef, useContext } from 'react'
 
-import { classNames } from '@/utils'
+import { classNames } from '@/utils/classNames'
 import { useIsomorphicLayoutEffect } from '@/utils/use-isomorphic-layout-effect'
 
 import type { IconDefinition } from './icon-definition'
@@ -11,7 +11,8 @@ import type { IconNextComponent, IconNextProps } from './types'
 const cx = classNames(iconStyles)
 
 /**
- * Internal factory used by the generated icon modules (`icons/*.ts`). Not part of the public API.
+ * Factory used by the generated icon modules (`icons/*.ts`). Public so that design-system
+ * extension libraries can build their own icons in the same provider context.
  */
 export const createIcon = (definition: IconDefinition): IconNextComponent => {
   const IconComponent = forwardRef<SVGSVGElement, IconNextProps>(

@@ -5,7 +5,7 @@ import { render } from '@tests'
 
 import { HeartIcon, PlusIcon } from './icons'
 
-import { IconNextProvider } from './'
+import { createIcon, IconNextProvider } from './'
 
 describe('IconNext', () => {
   describe('without provider', () => {
@@ -78,5 +78,31 @@ describe('IconNext', () => {
     render(<PlusIcon className="custom-class" data-testid="icon" />)
 
     expect(screen.getByTestId('icon')).toHaveClass(/custom-class/)
+  })
+
+  describe('createIcon (public)', () => {
+    const StarIcon = createIcon({
+      body: '<path d="M0 0h1v1z"/>',
+      id: 'test-star',
+      viewBox: '0 0 8 8',
+    })
+
+    it('builds an icon that renders inline without provider', () => {
+      render(<StarIcon data-testid="icon" />)
+
+      expect(screen.getByTestId('icon')).toHaveAttribute('viewBox', '0 0 8 8')
+    })
+
+    it('shares the provider with the generated icons', () => {
+      render(
+        <IconNextProvider>
+          <PlusIcon />
+          <StarIcon />
+        </IconNextProvider>
+      )
+
+      expect(document.getElementById('wui-icon-test-star')).toBeInTheDocument()
+      expect(document.querySelectorAll('symbol')).toHaveLength(2)
+    })
   })
 })

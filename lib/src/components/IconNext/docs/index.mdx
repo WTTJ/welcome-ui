@@ -70,6 +70,25 @@ There is no `name` prop: a plain string cannot be tree-shaken, so every icon wou
 
 <div data-playground="color.tsx" data-component="IconNext"></div>
 
+## Build your own icons
+
+`createIcon` is public so that a design-system extension library (for example proprietary icons that cannot be open sourced) can build icons that share the same provider as the welcome-ui ones. Give it an `IconDefinition` (`{ id, viewBox, body }`, where `body` is the inner markup of the `<svg>`).
+
+```tsx
+import { createIcon } from 'welcome-ui/IconNext'
+import type { IconDefinition } from 'welcome-ui/IconNext'
+
+const definition: IconDefinition = {
+  body: '<path d="M12 2l3 7h7l-5.5 4.5L18 21l-6-4-6 4 1.5-7.5L2 9h7z" fill="currentColor"/>',
+  id: 'my-star',
+  viewBox: '0 0 24 24',
+}
+
+export const MyStarIcon = createIcon(definition)
+```
+
+Keep `id` unique across all libraries: it becomes the `<symbol>` id (`wui-icon-<id>`). Declare each icon in its own module and export it with `/* @__PURE__ */ createIcon(...)` to keep it tree-shakeable.
+
 ## Compare with Icon
 
 ### Side by side

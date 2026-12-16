@@ -10,7 +10,7 @@ Work-in-progress state of the IconNext rework. The stable description of the mec
 | 1 | [Verify the POC](step-1-verify-poc.md) | welcome-ui | done, `lib/package.json` fix uncommitted |
 | 2 | [sideEffects and bundle weight](step-2-side-effects-and-bundle-weight.md) | welcome-ui | done, `lib/package.json` and `lib/src/utils/use-screens.ts` uncommitted |
 | 3 | [SSR hydration and streaming (Chrome MCP)](step-3-ssr-hydration-and-streaming.md) | welcome-ui | done, docs SSR section and readme D13 edited, uncommitted |
-| 4 | [Name, entry, raw icon names](step-4-naming-entry-and-raw-icon-names.md) | welcome-ui | todo, needs user decisions |
+| 4 | [Name, entry, raw icon names](step-4-naming-entry-and-raw-icon-names.md) | welcome-ui | partial: `createIcon` exported (D14, D15), uncommitted. Component migration reverted, approach to redo (hardcoded `<Icon name="x" />` replaced by `<XIcon />`) |
 | 5 | [Docs and cleanup](step-5-docs-and-cleanup.md) | welcome-ui | todo |
 | 6 | [Front proprietary icons](step-6-front-proprietary-icons.md) | front | todo, needs release R1 |
 | 7 | [Codemod and migrate apps](step-7-codemod-and-migrate-apps.md) | front, apps | todo, needs release R2 |
@@ -43,11 +43,16 @@ welcome-ui releases with release-it (`yarn release`, `yarn release:alpha`); ther
 - Name mapping measured (see Step 7): 223 names map 1:1 to `svg/`, 2 sprite icons have no SVG, 43 `IconName` values are never rendered.
 - Duplicate `chart-line` entries removed from `Icon/icons.ts` (one left).
 
+## Step 4 results
+
+- `createIcon` exported from the entry (docs section "Build your own icons", tests with the shared provider). `create-icon.tsx` imports `@/utils/classNames` directly. Verified earlier: vitest, tsc, ESLint.
+- Component migration with an `IconSource` helper (`renderIcon`, `isIconNextComponent`) was built and reverted: wrong approach. Replace the legacy `<Icon name="x" {...props} />` by `<XIcon {...props} />` directly.
+
 ## Not verified
 
 - The real docs page `/components/icon-next` was not opened in a browser; Step 3 used a temporary page (removed) under the same layout and provider.
 - Storybook build, CSS in a real Vite consumer (Step 2 leftovers).
-- **`tsc`** after the last edits.
+- Step 4 docs section "Build your own icons" is not checked in a browser.
 - The lib build prints TS errors from unrelated files (theme scripts, Stepper and use-viewport tests, `global`, `fs`/`path`/`url` types). Not confirmed as pre-existing.
 
 ## Problems to solve
@@ -56,7 +61,7 @@ welcome-ui releases with release-it (`yarn release`, `yarn release:alpha`); ther
 2. ~~Streaming SSR gap~~ Measured and decided in Step 3 (readme D13): accepted and documented; mitigation is a nested `IconNextProvider` inside the Suspense boundary (verified). Static pages unaffected.
 3. ~~No hydration check~~ Done in Step 3: clean in dev and production.
 4. **No `WuiProvider` in v10.** The provider is mounted by hand in the website layout. Front must mount it in its own provider wrapper (Step 6).
-5. **Components taking a raw `IconName`.** welcome-ui components that take an icon name string internally must accept an icon component. Not listed or migrated yet (Step 4).
+5. **Components using the legacy `Icon`.** About 60 `<Icon name=... />` sites in `lib/src/components`. Direct replacement by `<XIcon {...props} />` (no dual API, no helper) decided in Step 4 follow-up; not done yet.
 6. **Client directive.** Confirm `'use client'` is emitted on the built `IconNext` entry (Step 1).
 7. **Generated files not committed.** Confirm CI, Storybook and the docs build all run the generator (Step 1).
 8. **Missing SVGs.** `lock` and `spinner-alt` render in the old Sprite but have no file in `svg/` (Step 5).
@@ -65,9 +70,9 @@ welcome-ui releases with release-it (`yarn release`, `yarn release:alpha`); ther
 
 ## Open questions
 
-- **Final name and entry.** The POC lives in `IconNext` next to `Icon`. Rename to `welcome-ui/Icon`? What happens to the legacy `Icon` until the major? (Step 4)
+- ~~Final name and entry~~ Decided in Step 4 (D14): keep `IconNext` through the minor, rename in the major.
 - ~~Streaming SSR~~ Decided in Step 3: accept, document, nested provider as mitigation (D13). Revisit only if a real app streams icons in Suspense content.
-- **Exporting `createIcon`.** Front's proprietary icons must register in the same context. Export it from welcome-ui (public API surface) or provide an equivalent? Gates R1 and Step 6. (Step 4)
+- ~~Exporting `createIcon`~~ Decided and done in Step 4 (D14): public named export of the `IconNext` entry.
 - **Storybook v8 decorator in front.** It mounts the v8 `Sprite`. What should it mount for the v10 icons? (Step 6)
 - **Codemod scope.** `name="x"` to `<XIcon />`: handle dynamic names, or only static ones? Current plan: static only, report dynamic ones. (Step 7)
 - **Front drift check.** Pre-commit check only, or add a CI hash check as well? (Step 6)
