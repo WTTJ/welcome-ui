@@ -1,4 +1,5 @@
 import { forwardRef, useContext } from 'react'
+import type { ReactNode, SVGAttributes } from 'react'
 
 import { classNames } from '@/utils/classNames'
 import { useIsomorphicLayoutEffect } from '@/utils/use-isomorphic-layout-effect'
@@ -42,6 +43,11 @@ export const createIcon = (definition: IconDefinition): IconNextComponent => {
         ref,
         role: hasLabel ? ('img' as const) : undefined,
         ...rest,
+        // runtime guard: caller content must never reach the svg,
+        // it would conflict with the generated body / provider `<use>` reference
+        children: undefined as ReactNode | undefined,
+        dangerouslySetInnerHTML:
+          undefined as SVGAttributes<SVGSVGElement>['dangerouslySetInnerHTML'],
       }
 
       // no provider: self-contained inline svg (SSR safe, ErrorBoundary safe)

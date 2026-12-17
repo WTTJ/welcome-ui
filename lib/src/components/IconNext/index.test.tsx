@@ -105,5 +105,32 @@ describe('IconNext', () => {
       expect(document.getElementById('wui-icon-test-star')).toBeInTheDocument()
       expect(document.querySelectorAll('symbol')).toHaveLength(2)
     })
+
+    // props are excluded from the type, cast to simulate untyped callers
+    const foreignProps = {
+      children: <circle data-testid="foreign" />,
+      dangerouslySetInnerHTML: { __html: '<rect data-testid="foreign-html"/>' },
+    } as unknown as Record<string, never>
+
+    it('ignores children and dangerouslySetInnerHTML inline, keeps generated body', () => {
+      renderWithoutProvider(<StarIcon data-testid="icon" {...foreignProps} />)
+
+      const svg = screen.getByTestId('icon')
+
+      expect(svg.innerHTML).toBe('<path d="M0 0h1v1z"></path>')
+    })
+
+    it('ignores children and dangerouslySetInnerHTML with provider, keeps <use> reference', () => {
+      render(
+        <IconNextProvider>
+          <StarIcon data-testid="icon" {...foreignProps} />
+        </IconNextProvider>
+      )
+
+      const svg = screen.getByTestId('icon')
+
+      expect(svg.children).toHaveLength(1)
+      expect(svg.querySelector('use')).toHaveAttribute('href', '#wui-icon-test-star')
+    })
   })
 })

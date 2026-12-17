@@ -11,4 +11,11 @@ export interface IconNextOptions {
   size?: '2xl' | '3xl' | 'lg' | 'md' | 'sm' | 'xl' | 'xs' | 'xxl'
 }
 
-export type IconNextProps = ForwardRefProps<IconNextOptions, 'svg'>
+/**
+ * `children` and `dangerouslySetInnerHTML` are excluded: the svg content is generated from the
+ * icon definition (inline body or provider `<use>` reference) and must not be overridden.
+ */
+export type IconNextProps = Omit<
+  ForwardRefProps<IconNextOptions, 'svg'>,
+  'children' | 'dangerouslySetInnerHTML'
+>
