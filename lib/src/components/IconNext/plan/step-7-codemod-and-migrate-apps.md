@@ -23,14 +23,23 @@ Dead names: `arrows-merge-v`, `resize-handle`, `sliders-v-alt`, `move-arrow`, `f
    - `<Icon name="plus" />` becomes `<PlusIcon />`, keeping `size`, `className`, `aria-*`; add the import from `@wttj/front/components/wui/Icon`.
    - Name mapping through the same `toExportName` rule. Names with no matching icon are reported, never rewritten.
    - Dynamic names (`name={variable}`) are not rewritten. Report them for manual migration with a consumer-built typed map `satisfies Record<string, IconNextComponent>`.
-   - Remove `<Sprite />` mounts when no `Icon name` remains.
+   - Do not remove `<Sprite />` mounts. Report them only (see "Keep `Sprite` during the mixed migration").
 4. Run on `ats-frontend` first, review the diff, fix dynamic names by hand. Mount `IconNextProvider` once at the app root, or rely on front's provider wrapper.
-5. Rebuild `ats-frontend`. Confirm the entry chunk no longer contains the sprite (about 228 KB raw / 71 KB gzip, from the `.fallow` notes) and unused proprietary icons are absent. Record before and after sizes here.
+5. Rebuild `ats-frontend`. Confirm app-level `Icon name` uses are gone and unused proprietary icons are absent. The sprite stays in the entry chunk until Step 8, so the 228 KB raw / 71 KB gzip saving (from the `.fallow` notes) is not expected here. Record the size after Step 7 and the projected saving after Step 8.
 6. Check SSR apps: server HTML contains symbols once, no hydration warnings (same MCP checks as Step 3).
 7. Repeat for the other apps.
 
+## Keep `Sprite` during the mixed migration
+Removing app-level `Icon name` uses does not make `Sprite` unused. Alert, Modal, Drawer, Window, Breadcrumb, Tabs, FileUpload and others keep the legacy `Icon` path until the major (`status.md` problem 5, Step 8). Removing `<Sprite />` now leaves those icons blank.
+
+- The codemod never removes `<Sprite />`.
+- Remove a `<Sprite />` mount only when all transitive legacy uses are gone: welcome-ui components (the list in `status.md` problem 5) and front's own wrappers and components. Until then keep it.
+- The mount is removed in Step 8, with the major that drops the legacy dependencies.
+- Before the codemod finishes, grep each app and front for remaining `Icon name`, `IconName` props and the `ICON` maps. Record what keeps the sprite alive.
+
 ## Done when
-- No app mounts `<Sprite />` or uses `Icon name`, `ats-frontend` bundle shrink measured, dead-name usages resolved.
+- No app uses `Icon name` in its own code, dead-name usages resolved, `ats-frontend` size after Step 7 recorded, and the list of transitive legacy consumers still needing `Sprite` written here.
+- `<Sprite />` mounts are still in place.
 
 ## Handoff
-Next: `step-8-remove-sprite-and-legacy-icon.md`.
+Next: `step-8-remove-sprite-and-legacy-icon.md`. Step 8 removes `Sprite` once the transitive legacy uses listed above are gone.
