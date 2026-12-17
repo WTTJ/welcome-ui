@@ -7,10 +7,10 @@ Licensing rule: proprietary icons never enter welcome-ui. The welcome-ui generat
 
 ## Decision: generated output is committed in front
 Front contributors always have welcome-ui cloned locally; front's CI and release pipeline do not need to. So:
-- A contributor runs the generator locally when `unicons/` changes (`yarn icons:generate` in front). It imports `svgToIconModule` from the sibling clone by relative path (`../welcome-ui/scripts/icon-next/svg-to-icon.mjs`).
+- A contributor runs the generator locally when `unicons/` changes (`yarn generate:icons` in front). It imports `svgToIconModule` from the sibling clone by relative path (`../welcome-ui/scripts/icon-next/svg-to-icon.mjs`).
 - The generated modules are **committed to front's git**. CI, release and every consumer build never run the generator and never need the welcome-ui sources. Only the npm package `welcome-ui-v10` is needed, for `createIcon`.
 - Drift risk (SVG changed, output not regenerated). Mitigation, recommended: a husky pre-commit step in front that fails when a staged `unicons/**` file has no matching staged change in the generated folder. This needs no welcome-ui code. Optional extra: the generator writes a content hash of `unicons/` into the output, and a small standalone CI script recompares it.
-- Generated files carry a header comment `generated, do not edit, run yarn icons:generate`.
+- Generated files carry a header comment `generated, do not edit, run yarn generate:icons`.
 
 ## Known facts about front
 - Icon SVG sources: `front/unicons/` (subfolders `custom`, `line`, `solid`, `wttj`).
@@ -21,7 +21,7 @@ Front contributors always have welcome-ui cloned locally; front's CI and release
 
 ## Actions
 1. Bump `welcome-ui-v10` to the version that contains IconNext and public `createIcon`.
-2. Add `yarn icons:generate`: reads `unicons/`, uses `svgToIconModule` (relative import, local only), writes one module per SVG plus a barrel into front (for example `src/components/wui/Icon/icons/`), importing `createIcon` from `welcome-ui-v10/...` so icons share the provider context. Same name rules as welcome-ui (`toExportName`).
+2. Add `yarn generate:icons`: reads `unicons/`, uses `svgToIconModule` (relative import, local only), writes one module per SVG plus a barrel into front (for example `src/components/wui/Icon/icons/`), importing `createIcon` from `welcome-ui-v10/...` so icons share the provider context. Same name rules as welcome-ui (`toExportName`).
 3. Name collisions: proprietary vs open icon export names (same PascalCase). The generator fails on a collision; decide the suffix or namespace rule.
 4. Commit the generated output. Add the pre-commit drift check.
 5. Wrapper `@wttj/front/components/wui/Icon`: re-export the open welcome-ui icons, the proprietary icons and the provider. Icons must work with no provider (inline fallback).

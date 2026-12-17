@@ -196,7 +196,7 @@ sequenceDiagram
 | D13 | Streaming SSR gap is accepted and documented, with an opt-in mitigation: wrap Suspense content in its own `IconNextProvider`. No automatic per-chunk symbols. | Measured in Chrome (Step 3): the symbols block is sent in the first chunk; an icon in a later Suspense chunk has a `<use>` with no symbol and is blank until hydration (dev, Slow 3G: `<use>` at 4.0 s, symbol at 68.1 s, hydration at 68.1 s). A nested provider puts its own symbols block in the streamed chunk: the icon renders at once, no duplicate id warning, hydration clean in dev and production. Static pages (the docs site is `output: 'export'`) are not affected. Automatic per-chunk blocks would need the provider to hook into Suspense, which React does not expose. |
 | D14 | Entry stays `welcome-ui/IconNext` for the whole minor; rename to `Icon` in the major (Step 8). `createIcon` is public (named export of the entry, with `IconDefinition`); the context is not exported. | Renaming now would break the legacy `Icon`. Front's proprietary icons must share the provider context, so they need the real factory (copying it would duplicate the context). `createIcon` and `IconNextProvider` already share the context internally. |
 | D15 | Apps mount `IconNextProvider` themselves (no `WuiProvider` in v10); front's wrapper mounts it for them. Icons render inline without a provider. | No welcome-ui change needed. |
-| D16 | Components using the legacy `Icon` with a hardcoded name are migrated by a codemod (`scripts/icon-next/migrate-hardcoded-icons.mjs`, `yarn icons:migrate`), run once when ready, not by hand and not with a dual API. Components with an `IconName` prop keep the legacy `Icon` until the major (Step 8). | A dual API (`IconName \| IconNextComponent` plus a helper) was built and rejected. Replacing `<Icon name="x" {...props} />` by `<XIcon {...props} />` is mechanical, so a codemod verified against a manual migration (identical output, idempotent) is safer than a long hand edit and can be rerun after adding missing SVGs (`sparkles`). |
+| D16 | Components using the legacy `Icon` with a hardcoded name are migrated by a codemod (`scripts/icon-next/migrate-hardcoded-icons.mjs`, `yarn migrate:icons`), run once when ready, not by hand and not with a dual API. Components with an `IconName` prop keep the legacy `Icon` until the major (Step 8). | A dual API (`IconName \| IconNextComponent` plus a helper) was built and rejected. Replacing `<Icon name="x" {...props} />` by `<XIcon {...props} />` is mechanical, so a codemod verified against a manual migration (identical output, idempotent) is safer than a long hand edit and can be rerun after adding missing SVGs (`sparkles`). |
 | D17 | Sprite symbols are not reconciled by React: frozen `dangerouslySetInnerHTML` + `suppressHydrationWarning`, missing symbols appended imperatively, never removed. Covered by `hydration.test.tsx`. | A deferred (dehydrated) Suspense boundary registers its icons after the sprite hydrates. The old store-driven sprite rendered fewer symbols than the server and caused a hydration mismatch (whole root client-rendered in the test). Alternatives rejected: serializing icon bodies into the page (duplicates markup, needs a script per provider), deferring sprite hydration (React has no API for it). |
 
 ## File map (welcome-ui)
@@ -221,7 +221,7 @@ All under `lib/src/components/IconNext/` unless noted.
 | `plan/` | this folder |
 | `scripts/icon-next/svg-to-icon.mjs` (repo root) | `toExportName(name)` (PascalCase + `Icon`, throws on leading digit), `svgToIconModule` (JSDOM parse, currentColor whitelist, template literal safety, emits `/* @__PURE__ */ createIcon({...})`) |
 | `scripts/icon-next/generate.mjs` (repo root) | reads `svg/`, writes `icons/<name>.ts` and `icons/index.ts` |
-| `package.json` (root) | `postinstall` = `husky install && yarn icon-next:build`; generator also chained in `lint:ts`, `start`, `build:website`; `icon-next:build` is the internal entry |
+| `package.json` (root) | `postinstall` = `husky install && yarn build:icons`; generator also chained in `lint:ts`, `start`, `build:website`; `build:icons` is the entry |
 | `lib/package.json` | `start`, `build`, `test` prefixed with `node ../scripts/icon-next/generate.mjs &&` |
 | `.gitignore` | `/lib/src/components/IconNext/icons/` |
 | `website/app/layout.tsx` | wraps body content in `<IconNextProvider>` (from `@/components/IconNext`) |
@@ -229,11 +229,11 @@ All under `lib/src/components/IconNext/` unless noted.
 
 ## Commands
 
-- Generate icons: runs automatically; internal entry `yarn icon-next:build`.
-- Migrate hardcoded `<Icon name="x" />` in welcome-ui components (once, when ready): `yarn icons:migrate --dry`, then `yarn icons:migrate`, `eslint --fix` (see status.md, "Codemod to run").
-- Tests: `yarn vitest run src/components/IconNext` (from `lib/`; the `test` script chains the generator).
+- Generate icons: runs automatically (`postinstall`, `lint:ts`, `start`, `build`, `test`); manual entry `yarn build:icons`.
+- Migrate hardcoded `<Icon name="x" />` in welcome-ui components (once, when ready): `yarn migrate:icons --dry`, then `yarn migrate:icons`, `eslint --fix` (see status.md, "Codemod to run").
+- Tests: `yarn test` (from `lib/`, chains the generator) or `yarn vitest run src/components/IconNext`. The direct form skips icon generation: if `icons/` is missing (for example after `yarn install --ignore-scripts`), run `yarn build:icons` first or icon imports fail to resolve.
 - Lint: `npx eslint lib/src/components/IconNext scripts/icon-next website/app/layout.tsx --max-warnings 0`.
-- Types: `yarn lint:ts` or `yarn tsc -p lib/tsconfig.json --noEmit`.
+- Types: `yarn lint:ts` (chains the generator) or `yarn tsc -p lib/tsconfig.json --noEmit`. The direct form skips generation: run `yarn build:icons` first if `icons/` is missing.
 - Dev docs: `yarn start` (website at `/components/icon-next`).
 - Build lib: `yarn build` (in `lib/`).
 - Consumer bundle check: esbuild (minified) on a file importing `PlusIcon`, `HeartIcon`, `BellIcon` from `lib/dist/IconNext.js`; confirm `airplay` and `fire` absent.

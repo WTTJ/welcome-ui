@@ -1,6 +1,6 @@
 # Step 4 - Final name, entry, and components taking a raw icon name
 
-Repo: welcome-ui. Status: done, uncommitted. Action 1 (D14, D15) applied. Actions 2 to 4: no dual API; hardcoded `<Icon name="x" />` to `<XIcon />` is the codemod `scripts/icon-next/migrate-hardcoded-icons.mjs` (`yarn icons:migrate`), verified, not applied yet: run it when ready (status.md, "Codemod to run"). Components with an `IconName` prop stay on the legacy `Icon` until the major.
+Repo: welcome-ui. Status: done, uncommitted. Action 1 (D14, D15) applied. Actions 2 to 4: no dual API; hardcoded `<Icon name="x" />` to `<XIcon />` is the codemod `scripts/icon-next/migrate-hardcoded-icons.mjs` (`yarn migrate:icons`), verified, not applied yet: run it when ready (status.md, "Codemod to run"). Components with an `IconName` prop stay on the legacy `Icon` until the major.
 
 ## Decisions needed (recommended answer first)
 1. **Final entry.** POC is `welcome-ui/IconNext`. Options: keep `IconNext` through the minor and rename at the major, or publish as `welcome-ui/Icon` now with legacy `Icon` moved. Recommendation: keep `IconNext` for the minor (no break), rename to `Icon` in the major (Step 8).

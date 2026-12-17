@@ -37,7 +37,7 @@ welcome-ui releases with release-it (`yarn release`, `yarn release:alpha`); ther
 
 - vitest: 5/5 (inline fallback, one symbol per distinct icon, late icon after rerender, `renderToString` with symbols after content, className).
 - ESLint clean on touched files.
-- Lib build succeeds (after fixing `yarn icons:build` in lib scripts, Step 1). tsc clean, browser check clean, `'use client'` confirmed, fresh install regenerates icons.
+- Lib build succeeds (after fixing `yarn build:icons` in lib scripts, Step 1). tsc clean, browser check clean, `'use client'` confirmed, fresh install regenerates icons.
 - Consumer bundle (esbuild, minified) importing `PlusIcon`, `HeartIcon`, `BellIcon` contains only those 3 icons.
 - `curl` of the docs page returns 200 with the provider block.
 - Name mapping measured (see Step 7): 223 names map 1:1 to `svg/`, 2 sprite icons have no SVG, 43 `IconName` values are never rendered.
@@ -57,8 +57,8 @@ welcome-ui releases with release-it (`yarn release`, `yarn release:alpha`); ther
 Run once, when apps are ready to take the IconNext components in welcome-ui itself:
 
 ```sh
-yarn icons:migrate --dry                    # preview: changed files, kept ones, missing SVGs
-yarn icons:migrate                          # applies (alias of node scripts/icon-next/migrate-hardcoded-icons.mjs)
+yarn migrate:icons --dry                    # preview: changed files, kept ones, missing SVGs
+yarn migrate:icons                          # applies (alias of node scripts/icon-next/migrate-hardcoded-icons.mjs)
 yarn eslint --fix lib/src/components --ext .tsx   # sorts the added imports
 yarn lint:ts && (cd lib && npx vitest run)
 ```
@@ -148,5 +148,5 @@ welcome-ui ships open icons only. Front's proprietary icons (`front/unicons/`) u
 ## Review notes (Step 1, thermo-nuclear review)
 
 - No blocker. Fix is 3 one-word script edits.
-- Optional simplification, not done: generation is chained in 4 script places (root `start`, `lint:ts`, `build:website`, `postinstall`) plus 3 in lib (`start`, `build`, `test`), and lib has its own `icons:build` alias of the root one. A small Vite plugin (`buildStart`) used by both `vite.config` and the vitest config would drop the 3 lib chains and the lib alias, and would also fix bare `npx vitest` failing without `icons/`. Root chains stay (tsc and Next need `icons/` without Vite). Decide in Step 5 (cleanup).
+- Optional simplification, not done: generation is chained in 4 script places (root `start`, `lint:ts`, `build:website`, `postinstall`) plus 3 in lib (`start`, `build`, `test`), and lib has its own `build:icons` alias of the root one. A small Vite plugin (`buildStart`) used by both `vite.config` and the vitest config would drop the 3 lib chains and the lib alias, and would also fix bare `npx vitest` failing without `icons/`. Root chains stay (tsc and Next need `icons/` without Vite). Decide in Step 5 (cleanup).
 - Lib `test` regenerates 224 files per invocation, and CI runs `yarn test` once per test file via xargs. Cost is about 1 s each. Same plugin would also fix this if it skips when output is up to date.
