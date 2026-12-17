@@ -5,6 +5,10 @@
  *   <Icon className="x" name="angle-down" size="lg" />   ->   <AngleDownIcon className="x" size="lg" />
  *   <Icon name={open ? 'folder-open' : 'folder'} />       ->   {open ? <FolderOpenIcon /> : <FolderIcon />}
  *
+ * A ternary name is only migrated as a JSX child (the `{...}` form is invalid anywhere else:
+ * `return <Icon name={a ? 'x' : 'y'} />`, `icon={<Icon ... />}`). Other positions are left alone and
+ * listed as "ternary not in a JSX child".
+ *
  * Only literal names are migrated. These are left alone (and listed in the report):
  *   - a name coming from a prop, a variable or a map (`name={icon}`), it would change the public API
  *   - `icon={<Icon name="x" />}`, the receiving component reads `icon.props.name`
@@ -57,6 +61,9 @@ const collectFiles = dir =>
     return entry.name.endsWith('.tsx') && !entry.name.includes('.test.') ? [entryPath] : []
   })
 
+// JSX child: right after a closing tag (`</b>`, `<br />`, not the `=>` of an arrow) or a `{...}` child
+const isJsxChild = (text, offset) => /(?:[^=]>|\})$/.test(text.slice(0, offset).trimEnd())
+
 const joinAttrs = (...parts) => {
   const attrs = parts.join(' ').replace(/\s+/g, ' ').trim()
   return attrs ? ` ${attrs}` : ''
@@ -69,7 +76,11 @@ const migrate = (source, report, migratedNames) => {
   // `icon={<Icon name="x" />}` is read by the receiving component (`icon.props.name`): keep it
   const isPassedAsIconProp = (text, offset) => text.slice(0, offset).endsWith('icon={')
 
-  let output = source.replace(TERNARY, (match, before, condition, a, b, after) => {
+  let output = source.replace(TERNARY, (match, before, condition, a, b, after, offset, text) => {
+    if (!isJsxChild(text, offset)) {
+      report.ternaryOutsideJsxChild.push(`${a} / ${b}`)
+      return match
+    }
     if (!hasIcon(a) || !hasIcon(b)) {
       report.missing.add(`${a} / ${b}`)
       return match
@@ -114,7 +125,14 @@ const migrate = (source, report, migratedNames) => {
   return output.slice(0, firstImport) + importLine + output.slice(firstImport)
 }
 
-const report = { changed: [], missing: new Set(), passthrough: [], remaining: [], tests: [] }
+const report = {
+  changed: [],
+  missing: new Set(),
+  passthrough: [],
+  remaining: [],
+  ternaryOutsideJsxChild: [],
+  tests: [],
+}
 // icon names migrated in each component folder (`Stepper` -> Set('folder', ...))
 const migratedByComponent = new Map()
 
@@ -168,6 +186,10 @@ if (report.missing.size)
   console.log(`\nno SVG in IconNext/svg/ (kept on Icon): ${[...report.missing].join(', ')}`)
 if (report.passthrough.length)
   console.log(`\nkept (icon={<Icon />} passthrough): ${report.passthrough.join(', ')}`)
+if (report.ternaryOutsideJsxChild.length)
+  console.log(
+    `\nternary not in a JSX child (kept on Icon, migrate by hand): ${report.ternaryOutsideJsxChild.join(', ')}`
+  )
 console.log(
   `\nstill using <Icon> (dynamic names, left for the major):\n  ${report.remaining.join('\n  ')}`
 )
