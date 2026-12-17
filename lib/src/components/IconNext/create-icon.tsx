@@ -6,7 +6,8 @@ import { useIsomorphicLayoutEffect } from '@/utils/use-isomorphic-layout-effect'
 
 import type { IconDefinition } from './icon-definition'
 import iconStyles from './icon-next.module.scss'
-import { getSymbolId, IconNextContext } from './provider'
+import { IconNextContext } from './provider'
+import { getSymbolId } from './symbols'
 import type { IconNextComponent, IconNextProps } from './types'
 
 const cx = classNames(iconStyles)

@@ -6,7 +6,7 @@
 export type IconDefinition = {
   /** inner markup of the <symbol> (and of the inline <svg> when there is no provider) */
   body: string
-  /** also used as the <symbol> id (prefixed by `getSymbolId` in provider.tsx) */
+  /** also used as the <symbol> id (prefixed by `getSymbolId` in symbols.ts) */
   id: string
   viewBox: string
 }

@@ -10,31 +10,21 @@ import type { IconDefinition } from './icon-definition'
 export const createIconStore = () => {
   const icons = new Map<string, IconDefinition>()
   const listeners = new Set<() => void>()
-  let version = 0
-  let notifiedVersion = 0
-  let snapshot: IconDefinition[] = []
-  let snapshotVersion = 0
+  let hasUnnotifiedIcons = false
 
   return {
-    /** stable between two changes, as useSyncExternalStore requires */
-    getSnapshot: () => {
-      if (snapshotVersion !== version) {
-        snapshot = Array.from(icons.values())
-        snapshotVersion = version
-      }
-      return snapshot
-    },
+    getIcons: () => Array.from(icons.values()),
     /** tells the listeners about icons registered since the last call. No-op when nothing changed. */
     notifyIfChanged: () => {
-      if (notifiedVersion === version) return
-      notifiedVersion = version
+      if (!hasUnnotifiedIcons) return
+      hasUnnotifiedIcons = false
       listeners.forEach(listener => listener())
     },
     /** idempotent */
     register: (icon: IconDefinition) => {
       if (icons.has(icon.id)) return
       icons.set(icon.id, icon)
-      version += 1
+      hasUnnotifiedIcons = true
     },
     subscribe: (listener: () => void) => {
       listeners.add(listener)

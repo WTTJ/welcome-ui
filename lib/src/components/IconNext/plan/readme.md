@@ -55,7 +55,7 @@ Each icon renders its own inline `<svg viewBox>` with the path markup. Works in 
 1. The provider creates a store once (`useState(createIconStore)`), not at module level. No cross-request leak on the server, no clash between welcome-ui v8 and v10.
 2. Each icon calls `store.register(definition)` during render (idempotent) and renders `<svg><use href="#wui-icon-<id>" /></svg>`.
 3. A layout effect calls `store.notifyIfChanged()` (`useEffect` on the server, `useLayoutEffect` on the client). Notifying listeners during render is forbidden by React, so notification is deferred to the effect.
-4. The provider renders `{children}` then `<SpriteNext />`. `SpriteNext` reads the store with `useSyncExternalStore` (version-cached stable snapshot) and renders one hidden `<svg data-wui-icon-symbols aria-hidden>` holding one `<symbol id="wui-icon-<id>">` per distinct icon.
+4. The provider renders `{children}` then `<SpriteNext />`. `SpriteNext` renders one hidden `<svg data-wui-icon-symbols aria-hidden>` holding one `<symbol id="wui-icon-<id>">` per distinct icon. The symbols are an html string frozen at the first render (D17); later icons are appended by a layout effect.
 5. The block is hidden with `position:absolute; width:0; height:0; overflow:hidden`, not `display:none`, which breaks `<use>` references in some browsers.
 
 Consequences:
@@ -102,7 +102,7 @@ sequenceDiagram
     Icon->>Store: register(definition), during render, idempotent
     Icon->>DOM: svg > use href="#wui-icon-plus"
     Provider->>Symbols: render after children
-    Symbols->>Store: useSyncExternalStore(subscribe, getSnapshot)
+    Symbols->>Store: frozen html at first render, then subscribe + append missing symbols
     Symbols->>DOM: hidden svg > symbol#wui-icon-plus (one per distinct icon)
     Icon->>Store: notifyIfChanged(), in layout effect (before paint)
     Store-->>Symbols: notify, version++ if something new
@@ -191,12 +191,13 @@ sequenceDiagram
 | D8 | Rollout: welcome-ui minor, then front, then apps (codemod `name="x"` to `<XIcon />`), then a welcome-ui major removing `Sprite` and the legacy `Icon`. | The minor breaks nothing (legacy `Icon` and `Sprite` stay). The major lands only after every consumer migrated. |
 | D9 | `IconNextProvider` is mounted in `website/app/layout.tsx` for now. | welcome-ui v10 has no `WuiProvider` to mount it into. Front's wrapper must mount it too. |
 | D10 | Hidden symbols block uses `position:absolute;width:0;height:0;overflow:hidden`. | `display:none` breaks `<use>` references in some browsers. |
-| D11 | Store: `register` during render (idempotent), `notifyIfChanged` in a layout effect, `useSyncExternalStore` with a version-cached snapshot. | React forbids notifying listeners during render. The effect makes late icons appear before paint. A stable snapshot avoids render loops. |
+| D11 | Store: `register` during render (idempotent), `notifyIfChanged` in a layout effect. The sprite does not use `useSyncExternalStore`: its symbols are an html string frozen at the first render, completed append-only by `appendMissingSymbols` from a layout effect and a store subscription. | React forbids notifying listeners during render. The effect makes late icons appear before paint. A React-rendered sprite mismatched when a Suspense boundary was still dehydrated at sprite hydration: the server HTML held the boundary's symbols, the client store was empty, React removed them (D17). |
 | D12 | Icon modules are marked `/* @__PURE__ */ createIcon(...)`. | The lib has no `sideEffects` field, and the mark keeps the barrel `export *` tree-shakeable. |
 | D13 | Streaming SSR gap is accepted and documented, with an opt-in mitigation: wrap Suspense content in its own `IconNextProvider`. No automatic per-chunk symbols. | Measured in Chrome (Step 3): the symbols block is sent in the first chunk; an icon in a later Suspense chunk has a `<use>` with no symbol and is blank until hydration (dev, Slow 3G: `<use>` at 4.0 s, symbol at 68.1 s, hydration at 68.1 s). A nested provider puts its own symbols block in the streamed chunk: the icon renders at once, no duplicate id warning, hydration clean in dev and production. Static pages (the docs site is `output: 'export'`) are not affected. Automatic per-chunk blocks would need the provider to hook into Suspense, which React does not expose. |
 | D14 | Entry stays `welcome-ui/IconNext` for the whole minor; rename to `Icon` in the major (Step 8). `createIcon` is public (named export of the entry, with `IconDefinition`); the context is not exported. | Renaming now would break the legacy `Icon`. Front's proprietary icons must share the provider context, so they need the real factory (copying it would duplicate the context). `createIcon` and `IconNextProvider` already share the context internally. |
 | D15 | Apps mount `IconNextProvider` themselves (no `WuiProvider` in v10); front's wrapper mounts it for them. Icons render inline without a provider. | No welcome-ui change needed. |
 | D16 | Components using the legacy `Icon` with a hardcoded name are migrated by a codemod (`scripts/icon-next/migrate-hardcoded-icons.mjs`, `yarn icons:migrate`), run once when ready, not by hand and not with a dual API. Components with an `IconName` prop keep the legacy `Icon` until the major (Step 8). | A dual API (`IconName \| IconNextComponent` plus a helper) was built and rejected. Replacing `<Icon name="x" {...props} />` by `<XIcon {...props} />` is mechanical, so a codemod verified against a manual migration (identical output, idempotent) is safer than a long hand edit and can be rerun after adding missing SVGs (`sparkles`). |
+| D17 | Sprite symbols are not reconciled by React: frozen `dangerouslySetInnerHTML` + `suppressHydrationWarning`, missing symbols appended imperatively, never removed. Covered by `hydration.test.tsx`. | A deferred (dehydrated) Suspense boundary registers its icons after the sprite hydrates. The old store-driven sprite rendered fewer symbols than the server and caused a hydration mismatch (whole root client-rendered in the test). Alternatives rejected: serializing icon bodies into the page (duplicates markup, needs a script per provider), deferring sprite hydration (React has no API for it). |
 
 ## File map (welcome-ui)
 
@@ -205,8 +206,10 @@ All under `lib/src/components/IconNext/` unless noted.
 | Path | Role |
 |------|------|
 | `icon-definition.ts` | `IconDefinition { body, id, viewBox }` |
-| `store.ts` | `createIconStore()` returns `{ getSnapshot, notifyIfChanged, register, subscribe }`; version counter, cached snapshot |
-| `provider.tsx` | `getSymbolId`, `IconNextContext`, `SpriteNext`, `IconNextProvider` |
+| `store.ts` | `createIconStore()` returns `{ getIcons, notifyIfChanged, register, subscribe }`; one `hasUnnotifiedIcons` flag |
+| `symbols.ts` | `getSymbolId`, `getSymbolsHtml`, `appendMissingSymbols` (html string and append-only DOM sync) |
+| `sprite-next.tsx` | `SpriteNext`: frozen html + layout effect sync (D17), `useSyncSymbols` |
+| `provider.tsx` | `IconNextContext`, `IconNextProvider` |
 | `create-icon.tsx` | `createIcon(definition)`: forwardRef component; register in render, notifyIfChanged in isomorphic layout effect; inline fallback without store; `displayName = Icon(<id>)` |
 | `types.ts` | `IconNextOptions` (size), `IconNextProps`, `IconNextComponent` |
 | `index.tsx` | exports: `IconDefinition` (type), `iconNextClasses`, `export * from './icons'`, `IconNextProvider`, `IconNextComponent`, `IconNextProps` |
