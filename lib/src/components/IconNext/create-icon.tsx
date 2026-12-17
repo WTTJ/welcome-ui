@@ -16,7 +16,16 @@ const cx = classNames(iconStyles)
  */
 export const createIcon = (definition: IconDefinition): IconNextComponent => {
   const IconComponent = forwardRef<SVGSVGElement, IconNextProps>(
-    ({ 'aria-label': ariaLabel, className, size = 'md', ...rest }, ref) => {
+    (
+      {
+        'aria-label': ariaLabel,
+        'aria-labelledby': ariaLabelledby,
+        className,
+        size = 'md',
+        ...rest
+      },
+      ref
+    ) => {
       const store = useContext(IconNextContext)
 
       // fills the store while rendering, so the server output knows this icon
@@ -24,12 +33,14 @@ export const createIcon = (definition: IconDefinition): IconNextComponent => {
       // tells the provider about icons that appear after its first render (modal, lazy route…)
       useIsomorphicLayoutEffect(() => store?.notifyIfChanged(), [store])
 
+      const hasLabel = ariaLabel || ariaLabelledby
+
       const props = {
-        'aria-hidden': ariaLabel ? ('false' as const) : ('true' as const),
+        'aria-hidden': hasLabel ? ('false' as const) : ('true' as const),
         'aria-label': ariaLabel,
         className: cx('root', `size-${size}`, `name-${definition.id}`, className),
         ref,
-        role: ariaLabel ? ('img' as const) : undefined,
+        role: hasLabel ? ('img' as const) : undefined,
         ...rest,
       }
 
