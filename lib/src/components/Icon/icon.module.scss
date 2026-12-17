@@ -1,3 +1,4 @@
+@use '../../utils/scss/layer-order';
 @layer components {
   .root {
     /* VARIABLES THAT CHANGE WITH REACT PROPS */
