@@ -8,6 +8,9 @@ import styles from './welcome-loader.module.scss'
 
 const cx = classNames(styles)
 
+// frame where loader.json shows the full logo at rest (frames 0 and 74-80 are empty)
+const STILL_FRAME: [number, number] = [56, 57]
+
 const getReducedMotionQuery = () =>
   typeof window !== 'undefined'
     ? window.matchMedia?.('(prefers-reduced-motion: reduce)')
@@ -36,8 +39,10 @@ export const WelcomeLoader = forwardRef<HTMLDivElement, React.HTMLAttributes<HTM
     const prefersReducedMotion = usePrefersReducedMotion()
     const options = {
       animationData: loader,
-      // play once instead of looping when the user asks to reduce motion;
+      // under reduced motion, show the logo at rest instead of animating;
       // useLottie reloads the animation when loop changes
+      autoplay: !prefersReducedMotion,
+      initialSegment: prefersReducedMotion ? STILL_FRAME : undefined,
       loop: !prefersReducedMotion,
     }
 

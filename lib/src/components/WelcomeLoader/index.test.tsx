@@ -5,14 +5,23 @@ import { render } from '@tests'
 
 import { WelcomeLoader } from './index'
 
-const useLottie = vi.fn<(options: { loop: boolean }) => { View: JSX.Element }>(() => ({
+type LottieOptions = { autoplay: boolean; initialSegment?: [number, number]; loop: boolean }
+
+const useLottie = vi.fn<(options: LottieOptions) => { View: JSX.Element }>(() => ({
   View: <svg />,
 }))
 
 // lottie needs a real canvas, which jsdom does not provide
 vi.mock('lottie-light-react', () => ({
-  useLottie: (options: { loop: boolean }) => useLottie(options),
+  useLottie: (options: LottieOptions) => useLottie(options),
 }))
+
+const ANIMATED = expect.objectContaining({ autoplay: true, initialSegment: undefined, loop: true })
+const STILL = expect.objectContaining({
+  autoplay: false,
+  initialSegment: expect.any(Array),
+  loop: false,
+})
 
 type Listener = (event: { matches: boolean }) => void
 
@@ -59,27 +68,27 @@ describe('<WelcomeLoader>', () => {
     expect(screen.getByRole('status', { name: 'Chargement' })).toBeInTheDocument()
   })
 
-  it('should loop by default', () => {
+  it('should animate in a loop by default', () => {
     mockReducedMotion(false)
     render(<WelcomeLoader />)
 
-    expect(useLottie).toHaveBeenCalledWith(expect.objectContaining({ loop: true }))
+    expect(useLottie).toHaveBeenCalledWith(ANIMATED)
   })
 
-  it('should play once when reduced motion is requested', () => {
+  it('should show a still logo when reduced motion is requested', () => {
     mockReducedMotion(true)
     render(<WelcomeLoader />)
 
-    expect(useLottie).toHaveBeenCalledWith(expect.objectContaining({ loop: false }))
+    expect(useLottie).toHaveBeenCalledWith(STILL)
   })
 
-  it('should stop looping when reduced motion is enabled while mounted', () => {
+  it('should stop animating when reduced motion is enabled while mounted', () => {
     const { change, query } = mockReducedMotion(false)
     const { unmount } = render(<WelcomeLoader />)
-    expect(useLottie).toHaveBeenLastCalledWith(expect.objectContaining({ loop: true }))
+    expect(useLottie).toHaveBeenLastCalledWith(ANIMATED)
 
     change(true)
-    expect(useLottie).toHaveBeenLastCalledWith(expect.objectContaining({ loop: false }))
+    expect(useLottie).toHaveBeenLastCalledWith(STILL)
 
     unmount()
     expect(query.removeEventListener).toHaveBeenCalledWith('change', expect.any(Function))
