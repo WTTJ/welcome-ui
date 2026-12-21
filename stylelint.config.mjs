@@ -33,6 +33,12 @@ export default {
         'value-keyword-case': null,
       },
     },
+    {
+      files: ['lib/src/**/*.scss'],
+      rules: {
+        'custom/reduced-motion': [true, { severity: 'warning' }],
+      },
+    },
   ],
-  plugins: ['./scripts/stylelint-valid-theme-tokens.mjs'],
+  plugins: ['./scripts/stylelint-reduced-motion.mjs', './scripts/stylelint-valid-theme-tokens.mjs'],
 }
