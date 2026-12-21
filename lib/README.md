@@ -86,11 +86,9 @@ yarn start
 
 ## How to release
 
-The release of the library is automated by the CI, you just need to bump package version and push git tags to initiate the process.
+Production releases are automated with [release-please](https://github.com/googleapis/release-please). Alpha and development releases are still started by hand.
 
 ### Release process
-
-**The commands listed below will only prompt for library to bump**. Then they will modify package version, commit changes and create the git tag to finally push everything to github. **No further actions are required once you have validated the packages to bump.**
 
 #### How to release
 
@@ -98,9 +96,11 @@ The release of the library is automated by the CI, you just need to bump package
 
 (ex: **7.1.0**):
 
-```bash
-yarn release
-```
+1. Merge your PRs on `main` with a [Conventional Commits](https://www.conventionalcommits.org) title: `fix:` bumps the patch version, `feat:` the minor, `feat!:` the major. Only commits that change `lib/` count.
+2. release-please opens a `chore(main): release X.Y.Z` PR and keeps it up to date with the version and `lib/CHANGELOG.md`.
+3. Merge that PR: the tag and the GitHub release are created, then the CI publishes to npm.
+
+Do not bump the version or push a `vX.Y.Z` tag by hand.
 
 ##### Alpha
 
