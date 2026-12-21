@@ -58,6 +58,7 @@
     height: 100%;
     background: var(--latency-color-background-progress);
     transform-origin: left center;
+    /* stylelint-disable-next-line custom/reduced-motion -- the progress bar shows the remaining time */
     animation: toast-progress var(--duration) linear forwards;
   }
 
