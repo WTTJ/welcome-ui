@@ -1,4 +1,5 @@
 @use '../../../utils/scss/breakpoints' as breakpoints;
+@use '../../../utils/scss/reduced-motion' as *;
 
 @mixin sizeOfElements {
   width: var(--contentWidthMobile);
@@ -114,6 +115,10 @@
 
   .asset-content {
     transition: margin-top 250ms ease-in-out;
+
+    @include reduced-motion {
+      transition: none;
+    }
 
     > img,
     > div {
