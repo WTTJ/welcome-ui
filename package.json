@@ -112,7 +112,7 @@
     "minimatch": "11.0.10",
     "nanoid": "3.3.18",
     "postcss": "8.5.26",
-    "probe-image-size": "7.4.0",
+    "probe-image-size": "7.5.0",
     "source-map-js": "1.2.2",
     "tar": "8.0.2",
     "socks": "2.8.9"
