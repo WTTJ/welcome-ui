@@ -43,6 +43,28 @@ On your theme or global css import:
 @import 'welcome-ui/theme.css';
 ```
 
+## Declare the layer order
+
+Welcome UI and Tailwind put their styles in CSS cascade layers (`theme`, `base`, `components`, `utilities`). The browser takes the layer order from the first stylesheet that mentions a layer, and your bundler decides the order of the CSS files, not your import order. If a component stylesheet is emitted before Tailwind's, `components` is registered first and ends up with the lowest priority. Tailwind's `base` styles then override the component styles, and the components look broken.
+
+Welcome UI components declare the order themselves, but declare it in your app too so it doesn't depend on bundler output order. Put it on the first line of your global css:
+
+```css
+@layer theme, base, components, utilities;
+
+@import 'tailwindcss';
+
+@import 'welcome-ui/theme.css';
+```
+
+If you want a hard guarantee, also add it as an inline style in the `<head>`, before any stylesheet link:
+
+```html
+<style>
+  @layer theme, base, components, utilities;
+</style>
+```
+
 ## Testing with jsdom
 
 `Breadcrumb`, `Stepper`, `Swiper` and `useBreakpoint` use the native `ResizeObserver`, which jsdom does not provide. Mock it in your test setup:

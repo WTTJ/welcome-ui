@@ -1,0 +1,6 @@
+// Declares the cascade layer order. Every component module `@use`s this file so the
+// order is fixed by whichever stylesheet loads first, whatever order the bundler emits CSS in.
+// Without it, the first `@layer components { … }` block to load registers `components`
+// as the lowest layer, and Tailwind's `base` layer then overrides component styles.
+// Keep in sync with Tailwind's order: theme, base, components, utilities.
+@layer theme, base, components, utilities;

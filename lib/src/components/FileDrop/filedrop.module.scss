@@ -1,3 +1,4 @@
+@use '../../utils/scss/layer-order';
 @layer components {
   .root {
     border-radius: var(--border-radius-xs);

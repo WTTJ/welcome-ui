@@ -153,6 +153,29 @@ const writePropsFile = (file, content) => {
   return
 }
 
+// Components whose exports all share the same props (e.g. IconNext: one generated
+// component per icon). Their docs only need a single entry named after the component.
+// Opt-in: other components (e.g. Logo) render one section per entry name.
+const COLLAPSE_IDENTICAL_ENTRIES = new Set(['IconNext'])
+
+// Replace all entries by a single one named `name`, only if they are all identical
+const collapseIdenticalEntries = (name, entries) => {
+  const values = Object.values(entries)
+
+  if (values.length <= 1) return entries
+
+  const [first, ...rest] = values
+  const serializedFirst = JSON.stringify(first)
+
+  if (rest.some(value => JSON.stringify(value) !== serializedFirst)) {
+    // eslint-disable-next-line no-console
+    console.warn(`Warning: ${name} entries differ, not collapsing them`)
+    return entries
+  }
+
+  return { [name]: first }
+}
+
 // check if props entries are empty
 const arePropsEmpty = obj => {
   // Helper function to check if an object is empty
@@ -290,9 +313,13 @@ export async function generateTypesDoc(forceAllOrSpecificComponent = false) {
         })
       }
 
+      const propsToWrite = COLLAPSE_IDENTICAL_ENTRIES.has(dirent)
+        ? collapseIdenticalEntries(dirent, allComponentProps)
+        : allComponentProps
+
       // Write properties.json file only once per component
-      if (!arePropsEmpty(allComponentProps)) {
-        writePropsFile(componentDir, allComponentProps)
+      if (!arePropsEmpty(propsToWrite)) {
+        writePropsFile(componentDir, propsToWrite)
       }
 
       processedCount++

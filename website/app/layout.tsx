@@ -1,5 +1,7 @@
 import type { Metadata } from 'next'
 
+import { IconNextProvider } from '@/components/IconNext'
+
 import { Footer } from '~/build-app/components/Footer'
 import { Header } from '~/build-app/components/Header'
 import { Toast } from '~/build-app/components/Toast'
@@ -27,12 +29,14 @@ const RootLayout = ({ children }: { children: React.ReactNode }) => {
         <link href="/favicon.png" rel="icon" type="image/png" />
       </head>
       <body>
-        <div className="max-w-1400 mx-auto px-md">
-          <Header components={pagesComponents} foundations={pagesFoundations} />
-          <Toast />
-          {children}
-          <Footer />
-        </div>
+        <IconNextProvider>
+          <div className="max-w-1400 mx-auto px-md">
+            <Header components={pagesComponents} foundations={pagesFoundations} />
+            <Toast />
+            {children}
+            <Footer />
+          </div>
+        </IconNextProvider>
       </body>
     </html>
   )

@@ -6,12 +6,18 @@ import type { ComponentProps, PropsWithChildren } from 'react'
 import React, { forwardRef } from 'react'
 import { BrowserRouter } from 'react-router-dom'
 
+import { IconNextProvider } from '@/components/IconNext'
+
 type ProviderProps = {
   children?: React.ReactNode
 }
 
 const Provider: React.FC<ProviderProps> = ({ children }) => {
-  return <BrowserRouter>{children}</BrowserRouter>
+  return (
+    <IconNextProvider>
+      <BrowserRouter>{children}</BrowserRouter>
+    </IconNextProvider>
+  )
 }
 
 type RenderResult = ReturnType<typeof rtlRender> & { user: UserEvent }

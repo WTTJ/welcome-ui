@@ -1,0 +1,52 @@
+{
+  "IconNext": {
+    "props": {
+      "size": {
+        "defaultValue": null,
+        "description": "",
+        "name": "size",
+        "parent": {
+          "fileName": "welcome-ui/lib/src/components/IconNext/types.ts",
+          "name": "IconNextOptions"
+        },
+        "declarations": [
+          {
+            "fileName": "welcome-ui/lib/src/components/IconNext/types.ts",
+            "name": "IconNextOptions"
+          }
+        ],
+        "required": false,
+        "type": {
+          "name": "enum",
+          "raw": "\"2xl\" | \"3xl\" | \"lg\" | \"md\" | \"sm\" | \"xl\" | \"xs\" | \"xxl\"",
+          "value": [
+            {
+              "value": "\"2xl\""
+            },
+            {
+              "value": "\"3xl\""
+            },
+            {
+              "value": "\"lg\""
+            },
+            {
+              "value": "\"md\""
+            },
+            {
+              "value": "\"sm\""
+            },
+            {
+              "value": "\"xl\""
+            },
+            {
+              "value": "\"xs\""
+            },
+            {
+              "value": "\"xxl\""
+            }
+          ]
+        }
+      }
+    }
+  }
+}
