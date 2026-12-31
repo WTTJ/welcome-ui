@@ -64,6 +64,16 @@ export interface FunctionComponentWithAs<
     context?: any
   ): null | React.ReactElement<any, any>
   /**
+   * Non-generic signature typed on the default element.
+   * It must stay last: `React.ComponentProps<typeof X>` infers from the last call signature,
+   * and the generic one above would make it collapse to `any`.
+   * JSX still tries the generic signature first, so `as` keeps working.
+   */
+  (
+    props: PropsWithAs<DefaultComponentType, ComponentProps>,
+    context?: any
+  ): null | React.ReactElement<any, any>
+  /**
    * Inherited from React.FunctionComponent
    */
   defaultProps?: Partial<PropsWithAs<DefaultComponentType, ComponentProps>>
