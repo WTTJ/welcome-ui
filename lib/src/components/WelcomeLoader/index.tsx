@@ -27,6 +27,8 @@ const usePrefersReducedMotion = () => {
 
     const onChange = (event: MediaQueryListEvent) => setPrefersReducedMotion(event.matches)
     query.addEventListener('change', onChange)
+    // catch a change made between render and subscription
+    setPrefersReducedMotion(query.matches)
 
     return () => query.removeEventListener('change', onChange)
   }, [])

@@ -93,4 +93,14 @@ describe('<WelcomeLoader>', () => {
     unmount()
     expect(query.removeEventListener).toHaveBeenCalledWith('change', expect.any(Function))
   })
+
+  it('should stop animating when reduced motion is enabled before subscribing', () => {
+    const { query } = mockReducedMotion(false)
+    query.addEventListener.mockImplementation(() => {
+      query.matches = true
+    })
+    render(<WelcomeLoader />)
+
+    expect(useLottie).toHaveBeenLastCalledWith(STILL)
+  })
 })
